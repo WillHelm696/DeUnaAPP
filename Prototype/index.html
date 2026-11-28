@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeUna - Prototipo</title>
+  <style>
+    :root { --ink:#17211b; --green:#235b45; --lime:#c9f36a; --cream:#f8f5ec; --orange:#f3a25c; --line:#d9ded6; --muted:#68736b; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,Arial,sans-serif; color:var(--ink); background:#dfe6df; }
+    button,input,textarea,select { font:inherit; }
+    button { cursor:pointer; }
+    .phone { width:min(430px,100%); min-height:100vh; margin:auto; background:var(--cream); position:relative; overflow:hidden; box-shadow:0 0 40px #8d988d55; }
+    .screen { display:none; min-height:100vh; padding:22px 18px 96px; }
+    .screen.active { display:block; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+    .brand { font-size:25px; font-weight:900; letter-spacing:-1.5px; }
+    .brand span { color:var(--green); }
+    .iconbtn,.avatar { border:0; background:white; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; box-shadow:0 3px 14px #17211b12; }
+    .avatar { background:var(--lime); font-weight:800; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { font-size:31px; letter-spacing:-1.3px; }
+    h2 { font-size:22px; }
+    .sub { color:var(--muted); line-height:1.45; }
+    .card { background:white; border-radius:22px; padding:16px; margin-bottom:12px; box-shadow:0 8px 24px #17211b0b; }
+    .btn { border:0; border-radius:14px; padding:14px 18px; background:var(--green); color:white; font-weight:800; }
+    .btn.secondary { background:white; color:var(--green); border:1px solid var(--line); }
+    .btn.lime { background:var(--lime); color:var(--ink); }
+    .btn.full { width:100%; }
+    .pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; background:#edf1e8; padding:7px 10px; font-size:12px; font-weight:800; }
+    .nav { position:absolute; bottom:12px; left:12px; right:12px; height:68px; background:#17211bf3; color:white; border-radius:22px; display:flex; justify-content:space-around; align-items:center; z-index:20; }
+    .nav button { border:0; background:transparent; color:#bfc8c1; width:20%; font-size:10px; }
+    .nav button span { display:block; font-size:20px; margin-bottom:3px; }
+    .nav button.active { color:var(--lime); }
+    .service-card { height:430px; border-radius:28px; position:relative; overflow:hidden; background:linear-gradient(145deg,#b4d5b1,#f6c788); box-shadow:0 14px 30px #17211b24; }
+    .service-card.alt { background:linear-gradient(145deg,#f0a9a2,#b9c5ec); }
+    .illustration { height:270px; display:grid; place-items:center; font-size:95px; }
+    .service-info { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(transparent,#17211b 45%); color:white; padding:70px 20px 18px; }
+    .service-info h2 { margin:0 0 5px; font-size:25px; }
+    .service-info p { margin:0 0 10px; color:#e8eee8; }
+    .filters { display:flex; gap:8px; overflow:auto; margin-bottom:12px; }
+    .filter { border:1px solid var(--line); background:white; border-radius:999px; padding:9px 12px; white-space:nowrap; font-weight:700; }
+    .filter.active { background:var(--lime); border-color:var(--lime); }
+    .swipe-actions { display:flex; justify-content:center; gap:18px; margin-top:-22px; position:relative; z-index:3; }
+    .swipe-actions button { width:58px; height:58px; border-radius:50%; border:0; background:white; box-shadow:0 6px 18px #17211b24; font-size:23px; }
+    .swipe-actions .yes { background:var(--lime); }
+    .field { display:block; margin:10px 0 14px; }
+    .field span { display:block; font-size:12px; font-weight:800; margin-bottom:7px; }
+    input,textarea,select { width:100%; border:1.5px solid var(--line); border-radius:12px; padding:13px; background:white; outline:none; }
+    textarea { resize:none; min-height:90px; }
+    .row { display:flex; gap:10px; align-items:center; }
+    .row > * { flex:1; }
+    .list-item { display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid #edf0eb; }
+    .list-item:last-child { border-bottom:0; }
+    .thumb { width:54px; height:54px; border-radius:15px; background:#dfead7; display:grid; place-items:center; font-size:27px; flex:none; }
+    .list-item strong,.list-item small { display:block; }
+    .list-item small { color:var(--muted); margin-top:3px; }
+    .status { margin-left:auto; border-radius:999px; padding:6px 8px; background:#edf1e8; font-size:10px; font-weight:800; }
+    .status.pending { background:#ffe2bd; }
+    .status.done { background:#cdf3d6; }
+    .modal { display:none; position:absolute; inset:0; background:#17211b66; z-index:30; align-items:flex-end; }
+    .modal.open { display:flex; }
+    .sheet { width:100%; background:var(--cream); border-radius:26px 26px 0 0; padding:20px 18px 24px; }
+    .handle { width:44px; height:5px; border-radius:5px; background:var(--line); margin:-8px auto 14px; }
+    .toast { position:absolute; left:50%; bottom:92px; transform:translate(-50%,20px); background:#17211b; color:white; border-radius:12px; padding:11px 14px; opacity:0; transition:.25s; z-index:40; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .chat { height:430px; overflow:auto; padding:8px 0; }
+    .bubble { max-width:78%; padding:11px 13px; border-radius:16px; background:white; margin:8px 0; }
+    .bubble.me { margin-left:auto; background:var(--lime); }
+    .chatbar { display:flex; gap:8px; }
+    .chatbar input { flex:1; }
+    .chatbar button { width:46px; border:0; border-radius:12px; background:var(--green); color:white; }
+    .progress { display:flex; gap:5px; margin:10px 0 18px; }
+    .progress i { height:5px; flex:1; background:var(--line); border-radius:5px; }
+    .progress i.done { background:var(--lime); }
+    .price { font-size:28px; font-weight:900; }
+    .muted { color:var(--muted); }
+    .checkrow { display:flex; align-items:center; gap:10px; padding:10px 0; }
+    .checkrow input { width:auto; }
+  </style>
+</head>
+<body>
+<main class="phone">
+  <section id="explorar" class="screen active">
+    <div class="topbar"><div class="brand">de<span>una</span></div><button class="iconbtn" onclick="show('notificaciones')">🔔</button></div>
+    <div class="filters">
+      <button class="filter active" data-filter="Todos">Todos</button>
+      <button class="filter" data-filter="Ofrecen">Ofrecen</button>
+      <button class="filter" data-filter="Solicitan">Solicitan</button>
+      <button class="filter" data-filter="Remotos">Remotos</button>
+    </div>
+    <div id="cardArea">
+      <article class="service-card">
+        <div class="illustration">🎬</div>
+        <div class="service-info">
+          <span class="pill">Oferta · 3 km</span>
+          <h2>Acompañante al cine</h2>
+          <p>Marcos · Verificado ✓</p>
+          <strong>$ 8.000 ARS</strong>
+        </div>
+      </article>
+    </div>
+    <div class="swipe-actions">
+      <button title="Descartar" onclick="discard()">✕</button>
+      <button class="yes" title="Interesado" onclick="openOffer()">♥</button>
+    </div>
+  </section>
+
+  <section id="publicar" class="screen">
+    <div class="topbar"><div class="brand">Nueva publicación</div></div>
+    <div class="progress"><i class="done"></i><i class="done"></i><i></i></div>
+    <div class="card">
+      <label class="field"><span>Tipo de publicación</span><select><option>Ofrezco un servicio</option><option>Necesito un servicio</option></select></label>
+      <label class="field"><span>Título</span><input value="Probador de comidas raras"></label>
+      <label class="field"><span>Descripción</span><textarea>Voy a probar ese plato que tenés ganas de animarte a cocinar.</textarea></label>
+      <div class="row">
+        <label class="field"><span>Precio ARS</span><input type="number" value="12000"></label>
+        <label class="field"><span>Categoría</span><select><option>Aventura</option><option>Eventos</option><option>Ayuda</option></select></label>
+      </div>
+      <label class="field"><span>Modalidad</span><select><option>Presencial</option><option>Remoto</option></select></label>
+      <button class="btn full" onclick="toast('Publicación enviada a revisión'); show('misPublicaciones')">Enviar a revisión</button>
+    </div>
+  </section>
+
+  <section id="misPublicaciones" class="screen">
+    <div class="topbar"><div class="brand">Mis publicaciones</div><button class="iconbtn" onclick="show('publicar')">＋</button></div>
+    <div class="card">
+      <div class="list-item"><div class="thumb">🍜</div><div><strong>Probador de comidas</strong><small>Mendoza · Presencial</small></div><span class="status pending">En revisión</span></div>
+      <div class="list-item"><div class="thumb">🎉</div><div><strong>Gritón de cumpleaños</strong><small>$ 5.500 · Remoto</small></div><span class="status done">Activa</span></div>
+    </div>
+  </section>
+
+  <section id="contrataciones" class="screen">
+    <div class="topbar"><div class="brand">Contrataciones</div></div>
+    <div class="filters"><button class="filter active">Activas</button><button class="filter">Ofertas</button><button class="filter">Completadas</button></div>
+    <div class="card" onclick="show('chat')">
+      <div class="list-item"><div class="thumb">🎬</div><div><strong>Acompañante al cine</strong><small>Marcos · Hoy 18:30</small></div><span class="status done">Pagado</span></div>
+    </div>
+    <h3>Ofertas recibidas</h3>
+    <div class="card">
+      <div class="list-item"><div class="thumb">👩</div><div><strong>Camila ofrece $7.500</strong><small>“Puedo el viernes”</small></div></div>
+      <div class="row"><button class="btn secondary" onclick="toast('Oferta rechazada')">Rechazar</button><button class="btn" onclick="toast('Oferta aceptada. El cobro quedó retenido.')">Aceptar</button></div>
+    </div>
+  </section>
+
+  <section id="chat" class="screen">
+    <div class="topbar"><button class="iconbtn" onclick="show('contrataciones')">‹</button><div><strong>Marcos</strong><br><small class="muted">Contratación activa</small></div><div class="avatar">M</div></div>
+    <div class="pill" style="margin-bottom:8px">🔒 Pago retenido · $8.000</div>
+    <div class="chat" id="chatBox">
+      <div class="bubble">¡Hola! ¿Podés venir a las 18:30 al punto de encuentro?</div>
+      <div class="bubble me">Sí, voy a estar ahí. ¿Cine Shopping?</div>
+      <div class="bubble">Perfecto, quedamos en la entrada.</div>
+    </div>
+    <div class="chatbar"><input id="chatInput" placeholder="Escribir mensaje..."><button onclick="sendChat()">➤</button></div>
+  </section>
+
+  <section id="perfil" class="screen">
+    <div class="topbar"><div class="brand">Mi perfil</div><button class="iconbtn" onclick="toast('Configuración')">⚙</button></div>
+    <div class="card" style="text-align:center">
+      <div class="avatar" style="width:82px;height:82px;margin:0 auto 10px;font-size:30px">WM</div>
+      <h2>William Miranda</h2>
+      <span class="pill">✓ Cuenta verificada</span>
+      <p class="muted">Mendoza, Argentina · 12 servicios completados</p>
+    </div>
+    <div class="card">
+      <div class="list-item" onclick="show('pagos')"><div class="thumb">💳</div><div><strong>Medios de cobro</strong><small>CBU · Mercado Pago</small></div><strong>›</strong></div>
+      <div class="list-item" onclick="show('notificaciones')"><div class="thumb">🔔</div><div><strong>Notificaciones</strong><small>4 sin leer</small></div><strong>›</strong></div>
+    </div>
+  </section>
+
+  <section id="pagos" class="screen">
+    <div class="topbar"><button class="iconbtn" onclick="show('perfil')">‹</button><div class="brand">Pago simulado</div></div>
+    <div class="card" style="text-align:center">
+      <p class="muted">Monto acordado</p><div class="price">$8.000 ARS</div>
+      <p>Plataforma retiene <strong>20%</strong> · Vos recibís <strong>80%</strong></p>
+      <div class="pill">Estado: RETENIDO</div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      <p>Oferente recibe $6.400</p>
+      <p>Comisión de DeUna $1.600</p>
+      <button class="btn full" onclick="toast('Comprobante generado'); show('comprobante')">Confirmar servicio</button>
+    </div>
+  </section>
+
+  <section id="comprobante" class="screen">
+    <div class="topbar"><button class="iconbtn" onclick="show('perfil')">‹</button><div class="brand">Comprobante</div></div>
+    <div class="card" style="text-align:center;padding:28px 16px">
+      <div style="font-size:55px">✅</div><h2>Servicio completado</h2>
+      <p class="muted">COM-2026-0048</p>
+      <div class="price">$8.000 ARS</div>
+      <p>Pagado al oferente: <strong>$6.400</strong></p>
+      <p>Comisión: <strong>$1.600</strong></p>
+      <button class="btn lime full" onclick="show('explorar')">Volver a explorar</button>
+    </div>
+  </section>
+
+  <section id="notificaciones" class="screen">
+    <div class="topbar"><button class="iconbtn" onclick="show('explorar')">‹</button><div class="brand">Notificaciones</div></div>
+    <div class="card">
+      <div class="list-item"><div class="thumb">🎬</div><div><strong>Tu oferta fue aceptada</strong><small>El chat ya está disponible</small></div></div>
+      <div class="list-item"><div class="thumb">💬</div><div><strong>Nuevo mensaje</strong><small>Marcos te escribió</small></div></div>
+      <div class="list-item"><div class="thumb">💰</div><div><strong>Pago retenido</strong><small>El servicio fue contratado</small></div></div>
+    </div>
+  </section>
+
+  <section id="admin" class="screen">
+    <div class="topbar"><div class="brand">Moderación</div><span class="pill">Administrador</span></div>
+    <h3>DNI pendientes</h3>
+    <div class="card">
+      <div class="list-item"><div class="avatar">LA</div><div><strong>Lucía Alonso</strong><small>Documentos cargados hoy</small></div></div>
+      <div class="row"><button class="btn secondary" onclick="toast('Cuenta rechazada')">Rechazar</button><button class="btn" onclick="toast('Cuenta aprobada')">Aprobar</button></div>
+    </div>
+    <h3>Publicaciones</h3>
+    <div class="card">
+      <div class="list-item"><div class="thumb">🍜</div><div><strong>Probador de comidas</strong><small>Revisión previa</small></div></div>
+      <div class="row"><button class="btn secondary" onclick="toast('Publicación rechazada')">Rechazar</button><button class="btn" onclick="toast('Publicación aprobada')">Aprobar</button></div>
+    </div>
+  </section>
+
+  <div id="offerModal" class="modal">
+    <div class="sheet">
+      <div class="handle"></div><h2>Mandar oferta</h2>
+      <label class="field"><span>Precio (ARS)</span><input type="number" value="8000"></label>
+      <label class="field"><span>Mensaje</span><textarea>¡Hola! Podría ir el viernes.</textarea></label>
+      <label class="field"><span>Fecha tentativa</span><input type="datetime-local" value="2026-12-04T18:30"></label>
+      <button class="btn lime full" onclick="closeOffer()">Enviar oferta</button>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <nav class="nav">
+    <button class="active" data-target="explorar"><span>⌂</span>Explorar</button>
+    <button data-target="publicar"><span>＋</span>Publicar</button>
+    <button data-target="contrataciones"><span>▣</span>Ofertas</button>
+    <button data-target="perfil"><span>♙</span>Perfil</button>
+    <button data-target="admin"><span>◆</span>Admin</button>
+  </nav>
+</main>
+<script>
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const nav = document.querySelector(`.nav button[data-target="${id}"]`);
+    if (nav) nav.classList.add('active');
+  }
+  document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.target)));
+  document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
+    b.parentElement.querySelectorAll('.filter').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  }));
+  function openOffer(){ document.getElementById('offerModal').classList.add('open'); }
+  function closeOffer(){ document.getElementById('offerModal').classList.remove('open'); toast('Oferta enviada'); show('contrataciones'); }
+  function discard(){
+    const card=document.querySelector('.service-card');
+    card.style.transform='translateX(-115%) rotate(-10deg)';
+    card.style.transition='.35s';
+    setTimeout(()=>{ card.className='service-card alt'; card.innerHTML='<div class="illustration">🍜</div><div class="service-info"><span class="pill">Solicita · Remoto</span><h2>Probador de comidas raras</h2><p>Sofía · Pendiente de verificación</p><strong>$12.000 ARS</strong></div>'; card.style.cssText=''; toast('Publicidad descartada'); },360);
+  }
+  function sendChat(){
+    const input=document.getElementById('chatInput');
+    if(!input.value.trim()) return;
+    const bubble=document.createElement('div');
+    bubble.className='bubble me';
+    bubble.textContent=input.value;
+    document.getElementById('chatBox').appendChild(bubble);
+    input.value='';
+  }
+  function toast(text){
+    const el=document.getElementById('toast');
+    el.textContent=text; el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'),2200);
+  }
+</script>
+</body>
+</html>

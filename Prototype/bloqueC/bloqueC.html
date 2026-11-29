@@ -1,0 +1,33 @@
+<!--
+  Bloque C · Lisandro · Exploración y ofertas
+  Pegar estos dos templates en Prototype/index.html (junto al resto de los templates, fuera de los contenedores).
+  Todos los IDs empiezan con bloqueC_. El JS correspondiente es bloqueC.js.
+  Los contenedores #bloqueC_explorar-root (vista Explorar) y #bloqueC_bandejas-root (vista Ofertas) ya existen en el shell.
+  No incluye <head>, <header> ni <nav>: esos ya están en el shell compartido.
+-->
+<template id="bloqueC_template_explorar">
+<section class="bloqueC_root flex flex-col gap-3" aria-label="Explorar servicios">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-wider text-primary">Bloque C · Lisandro</p>
+    <h2 class="text-lg font-bold mt-1">Explorar servicios</h2>
+  </div>
+  <div id="bloqueC_filtros" class="flex flex-col gap-2"></div>
+  <div id="bloqueC_panel" class="flex flex-col gap-3"></div>
+</section>
+</template>
+
+<template id="bloqueC_template_bandejas">
+<section class="bloqueC_root flex flex-col gap-3" aria-label="Bandeja de ofertas">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-wider text-primary">Bloque C · Lisandro</p>
+    <h2 class="text-lg font-bold mt-1">Bandeja de ofertas</h2>
+  </div>
+  <div class="flex gap-1 rounded-xl bg-surface-container p-1" role="tablist" aria-label="Ofertas">
+    <button type="button" id="bloqueC_tabRecibidas" data-bloque-c-action="bandeja" data-bloque-c-valor="recibidas"
+      class="flex-1 h-9 rounded-lg text-xs font-bold">Recibidas</button>
+    <button type="button" id="bloqueC_tabEnviadas" data-bloque-c-action="bandeja" data-bloque-c-valor="enviadas"
+      class="flex-1 h-9 rounded-lg text-xs font-bold">Enviadas</button>
+  </div>
+  <div id="bloqueC_bandeja" class="flex flex-col gap-3"></div>
+</section>
+</template>

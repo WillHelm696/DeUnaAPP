@@ -23,7 +23,7 @@
 const BLOQUEA_ROOT_ID = "bloqueA_cuenta-root";
 /* Muestra, en la pantalla de DNI, botones para simular la decisión del administrador.
    Poner en false cuando el panel de DNI del Bloque E (William) ya funcione. */
-const BLOQUEA_MODO_PRUEBA = true;
+const BLOQUEA_MODO_PRUEBA = false;
 const BLOQUEA_COMISION = 0.2; // RN-12: 80% oferente / 20% plataforma
 const BLOQUEA_ZONAS = [
   "Capital, Mendoza", "Godoy Cruz, Mendoza", "Guaymallén, Mendoza", "Las Heras, Mendoza",

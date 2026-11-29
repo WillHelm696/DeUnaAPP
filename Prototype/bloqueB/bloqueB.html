@@ -1,0 +1,21 @@
+<!--
+  Bloque B · Lisandro · Publicaciones (Nueva publicación + Mis publicaciones)
+  Pegar este template dentro de la página de index.html (no reemplaza al contenedor #bloqueB_publicaciones-root).
+  Todos los IDs empiezan con bloqueB_. El JS correspondiente es bloqueB.js.
+  No incluye <head>, <header> ni <nav>: esos ya están en el shell compartido.
+-->
+<template id="bloqueB_template">
+<section class="bloqueB_root flex flex-col gap-3" aria-label="Publicaciones DeUnaAPP">
+  <div>
+    <p class="text-xs font-bold uppercase tracking-wider text-primary">Bloque B · Lisandro</p>
+    <h2 class="text-lg font-bold mt-1">Publicaciones</h2>
+  </div>
+  <div class="flex gap-1 rounded-xl bg-surface-container p-1" role="tablist" aria-label="Publicaciones">
+    <button type="button" id="bloqueB_tabNueva" data-bloque-b-action="tab" data-bloque-b-tab="nueva"
+      class="flex-1 h-9 rounded-lg text-xs font-bold">Nueva publicación</button>
+    <button type="button" id="bloqueB_tabMias" data-bloque-b-action="tab" data-bloque-b-tab="mias"
+      class="flex-1 h-9 rounded-lg text-xs font-bold">Mis publicaciones</button>
+  </div>
+  <div id="bloqueB_panel" class="flex flex-col gap-3"></div>
+</section>
+</template>

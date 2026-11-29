@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>DeUnaAPP - Pedí, conectá y acordá</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100vh;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#0b1c30", "on-secondary-fixed-variant": "#92002a", "secondary-fixed-dim": "#ffb2b7", "inverse-on-surface": "#eaf1ff", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "on-surface-variant": "#464555", "secondary-fixed": "#ffdadb", "surface-container-highest": "#d3e4fe", "on-secondary-container": "#fffbff", "on-error-container": "#93000a", "outline-variant": "#c7c4d8", "surface-container-high": "#dce9ff", "inverse-primary": "#c3c0ff", "secondary-container": "#dc2c4f", "surface-container": "#e5eeff", "surface": "#f8f9ff", "surface-variant": "#d3e4fe", "on-tertiary-container": "#bedfff", "tertiary-fixed": "#cce5ff", "secondary": "#b90538", "surface-container-low": "#eff4ff", "primary": "#3525cd", "primary-container": "#4f46e5", "on-surface": "#0b1c30", "primary-fixed-dim": "#c3c0ff", "inverse-surface": "#213145", "surface-tint": "#4d44e3", "tertiary-container": "#00659a", "tertiary-fixed-dim": "#93ccff", "surface-dim": "#cbdbf5", "on-tertiary-fixed-variant": "#004b73", "on-primary-fixed": "#0f0069", "on-secondary-fixed": "#40000d", "on-primary-fixed-variant": "#3323cc", "error-container": "#ffdad6", "primary-fixed": "#e2dfff", "on-error": "#ffffff", "background": "#f8f9ff", "outline": "#777587", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#001d31", "on-primary-container": "#dad7ff", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "on-primary": "#ffffff", "tertiary": "#004c76" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "space-lg": "1.5rem", "margin-mobile": "1rem", "space-md": "1rem", "gutter-mobile": "0.75rem", "margin": "1.5rem", "space-xl": "2.25rem", "space-sm": "0.5rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-md": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-xl": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"] }, "fontSize": { "headline-md": ["20px", {"lineHeight": "26px", "letterSpacing": "-0.015em", "fontWeight": "700"}], "headline-xl-mobile": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "800"}], "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400"}], "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "headline-xl": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600"}], "body-sm": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen relative"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-28 px-margin-mobile flex flex-col justify-center gap-space-xs"><div class="flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">bolt</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-none tracking-tight">DeUnaAPP</span><span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-0.5 mt-0.5"><span class="material-symbols-outlined text-[13px] text-secondary">location_on</span>Mendoza · 10 km</span></div></div><div class="flex items-center gap-space-xs"><button class="h-9 px-space-sm rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md flex items-center gap-1 active:scale-95 transition-transform" onclick="document.getElementById('demo-modal').classList.toggle('hidden')" type="button"><span class="material-symbols-outlined text-[16px]">electric_bolt</span><span>Demo</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="flex items-center gap-space-xs overflow-x-auto pb-0.5"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute left-2 text-[16px] text-primary pointer-events-none">badge</span><select aria-label="Seleccionar rol para demo" class="w-full h-8 pl-7 pr-6 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md appearance-none focus:outline-none focus:ring-1 focus:ring-primary"><option selected="" value="solicitante">Rol: Solicitante (Pedir favor/servicio)</option><option value="oferente">Rol: Oferente (Prestar servicio)</option><option value="administrador">Rol: Administrador</option><option value="cuenta_nueva">Rol: Cuenta nueva (sin verificar)</option></select><span class="material-symbols-outlined absolute right-2 text-[16px] text-on-surface-variant pointer-events-none">expand_more</span></div></div></div></header><div class="hidden fixed inset-0 z-50 flex items-end justify-center p-margin-mobile bg-on-background/30 backdrop-blur-sm" id="demo-modal" onclick="if(event.target === this) this.classList.add('hidden')"><div class="w-full max-w-sm rounded-xl bg-surface-container-lowest p-space-md shadow-[0_20px_32px_-6px_rgba(15,23,42,0.12)] flex flex-col gap-space-sm"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs text-primary font-headline-sm text-headline-sm"><span class="material-symbols-outlined text-[20px]">settings_timelapse</span><span>Acciones Rápidas Demo</span></div><button class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low" onclick="document.getElementById('demo-modal').classList.add('hidden')" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button></div><p class="font-body-sm text-body-sm text-on-surface-variant">Simulá el flujo de tiempo y la validación de garantías en Mendoza.</p><div class="flex flex-col gap-space-xs pt-space-xs"><button class="h-11 px-space-md rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-between hover:bg-surface-container-high transition-colors" type="button"><span>Avanzar +72 h (vencer ofertas)</span><span class="material-symbols-outlined text-[18px] text-secondary">hourglass_bottom</span></button><button class="h-11 px-space-md rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-between hover:bg-surface-container-high transition-colors" type="button"><span>Avanzar +48 h (liberar pagos)</span><span class="material-symbols-outlined text-[18px] text-tertiary-container">verified_user</span></button><button class="h-11 px-space-md rounded-lg bg-error-container text-on-error-container font-label-md text-label-md flex items-center justify-between hover:opacity-90 transition-opacity" type="button"><span>Reiniciar datos de ejemplo</span><span class="material-symbols-outlined text-[18px]">restart_alt</span></button></div></div></div><main class="flex flex-col relative w-full pt-28 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-8">
+<!-- Top Admin Context Ribbon -->
+<section class="px-margin-mobile pt-space-xs pb-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-2.5 h-2.5 rounded-full bg-secondary animate-ping"></div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Administrador único</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container shadow-sm">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">CONTROL CRÍTICO · En vivo</span>
+</div>
+</section>
+<!-- Horizontal Scrollable Segmented Nav with Counters -->
+<div class="w-full px-margin-mobile pb-space-sm">
+<div class="flex items-center gap-1.5 overflow-x-auto py-1 no-scrollbar">
+<button class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant shadow-sm active:scale-95 transition-all" type="button">
+<span class="font-label-md text-label-md">DNI</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-[10px] leading-none">2</span>
+</button>
+<button class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant shadow-sm active:scale-95 transition-all" type="button">
+<span class="font-label-md text-label-md">Publicaciones</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-[10px] leading-none">3</span>
+</button>
+<!-- Active Tab: Reportes 3+ -->
+<button class="shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-on-primary shadow-md active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">gavel</span>
+<span class="font-label-md text-label-md font-bold">Reportes 3+</span>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] leading-none font-bold">1</span>
+</button>
+<button class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant shadow-sm active:scale-95 transition-all" type="button">
+<span class="font-label-md text-label-md">Reclamos</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm text-[10px] leading-none">2</span>
+</button>
+<button class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant shadow-sm active:scale-95 transition-all" type="button">
+<span class="font-label-md text-label-md">Historial</span>
+</button>
+</div>
+</div>
+<div class="px-margin-mobile flex flex-col gap-space-md">
+<!-- Automated Threshold Alert Banner -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-high p-space-md shadow-sm">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-primary/10 pointer-events-none"></div>
+<div class="flex items-start gap-space-sm relative z-10">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">auto_fix_high</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Umbral de Alerta Automático</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+            Usuarios que acumularon 3 o más reportes de distintos usuarios quedan bloqueados de publicar hasta resolución del Administrador.
+          </p>
+</div>
+</div>
+</div>
+<!-- Critical Case File Card -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-md flex flex-col gap-space-md">
+<!-- Profile Header & Block Pill -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative shrink-0">
+<div class="w-14 h-14 rounded-full bg-surface-container-high overflow-hidden shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-[32px] text-on-surface-variant">person</span>
+</div>
+<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-secondary flex items-center justify-center text-on-secondary shadow-sm">
+<span class="material-symbols-outlined text-[10px] font-bold">lock</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Carlos G.</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(@carlos_g)</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm mt-0.5">
+<span class="material-symbols-outlined text-[13px] text-secondary">location_on</span>
+<span>Godoy Cruz, Mza</span>
+<span>•</span>
+<span class="font-mono text-primary font-bold">#USR-8419</span>
+</div>
+</div>
+</div>
+<span class="shrink-0 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm flex items-center gap-1 font-bold shadow-sm">
+<span class="material-symbols-outlined text-[14px]">block</span>
+          Bloqueado
+        </span>
+</div>
+<!-- Quick Metadata Row -->
+<div class="grid grid-cols-2 gap-space-xs p-2.5 rounded-lg bg-surface-container-low text-on-surface">
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">Antigüedad</span>
+<span class="font-label-md text-label-md font-bold">Reg. hace 2 meses</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">Historial</span>
+<span class="font-label-md text-label-md font-bold">3 tratos previos</span>
+</div>
+</div>
+<!-- Prominent Multi-user Alert Box -->
+<div class="flex items-center gap-space-sm p-3 rounded-xl bg-error-container text-on-error-container shadow-sm">
+<span class="material-symbols-outlined text-[24px] text-error shrink-0">warning</span>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg font-bold text-error">3 reportes acumulados</span>
+<span class="font-body-sm text-body-sm leading-tight text-on-error-container">Recibidos de 3 usuarios diferentes e independientes.</span>
+</div>
+</div>
+<!-- Case Dossier / Chronological Reports Feed -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Expediente de Reportes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cronológico</span>
+</div>
+<div class="space-y-space-sm">
+<!-- Report 1 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-space-xs shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">Fraude o estafa</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">#REP-88</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">hace 2 días</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">verified</span>
+<span class="font-label-md text-label-md font-bold">Lucía M.</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">(Solicitante verificada)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic pl-1 border-l-2 border-primary/20">
+              "Pidió transferencia por fuera de la plataforma DeUnaAPP antes de encontrarnos."
+            </p>
+<div class="flex justify-end pt-1">
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-primary font-label-sm text-label-sm font-bold hover:bg-surface-container-high transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-[15px]">chat</span>
+                Ver chat
+              </button>
+</div>
+</div>
+<!-- Report 2 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-space-xs shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-md bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm font-bold">Contenido prohibido</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">#REP-92</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">hace 1 día</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">verified</span>
+<span class="font-label-md text-label-md font-bold">Tomás G.</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">(Oferente verificado)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic pl-1 border-l-2 border-tertiary/20">
+              "Publicó oferta de préstamo de cuenta bancaria y cambio de cheques."
+            </p>
+<div class="flex items-center justify-between pt-1 gap-1">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-highest text-primary font-label-sm text-[11px]">
+<span class="material-symbols-outlined text-[13px]">smart_toy</span>
+                Pub. #PUB-310 (Dada de baja por IA + Usuario)
+              </div>
+</div>
+</div>
+<!-- Report 3 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-space-xs shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-md bg-error text-on-error font-label-sm text-label-sm font-bold">Incumplimiento</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">#REP-95</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">hace 3 horas</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-primary">location_city</span>
+<span class="font-label-md text-label-md font-bold">Valentina S.</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">(Vecina Palmares)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic pl-1 border-l-2 border-error/20">
+              "No se presentó al lugar acordado en Palmares y bloqueó el chat."
+            </p>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-[11px] text-on-surface-variant flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px] text-secondary">pin_drop</span>
+                Palmares Open Mall, Godoy Cruz
+              </span>
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-[10px] font-bold uppercase">
+                Falta grave
+              </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Escrow / Retained Funds Shield Box -->
+<div class="flex items-center gap-space-sm p-3 rounded-xl bg-surface-container text-on-surface">
+<div class="w-9 h-9 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Custodia de Fondos (Escrow)</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Sin servicios retenidos activos en este momento</span>
+</div>
+</div>
+<!-- Immediate Admin Resolution Block -->
+<div class="pt-space-xs flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="font-label-lg text-label-lg font-bold">Resolución Inmediata</span>
+</div>
+<span class="font-label-sm text-[10px] text-on-surface-variant uppercase">Acción Auditada</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Primary Danger Action Button -->
+<button class="w-full h-12 px-space-md rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-95 transition-all" id="btn-ban" type="button">
+<span class="material-symbols-outlined text-[20px]">person_remove</span>
+<span>Eliminar cuenta definitivamente</span>
+</button>
+<span class="font-label-sm text-[11px] text-on-surface-variant text-center pb-1">
+            Baja inmediata + bloqueo de DNI para futuros registros
+          </span>
+<!-- Secondary Suspension Action Button -->
+<button class="w-full h-11 px-space-md rounded-xl bg-tertiary-container text-on-tertiary-container font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-95 transition-all" id="btn-suspend" type="button">
+<span class="material-symbols-outlined text-[18px]">timelapse</span>
+<span>Suspender temporalmente (15 días)</span>
+</button>
+<!-- Tertiary Dismiss Action Button -->
+<button class="w-full h-10 px-space-md rounded-xl bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-surface-container-high active:scale-95 transition-all" id="btn-dismiss" type="button">
+<span class="material-symbols-outlined text-[17px] text-on-surface-variant">check_circle</span>
+<span>Desestimar reportes (falsa alarma)</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Admin Efficiency KPIs -->
+<div class="grid grid-cols-3 gap-space-xs pt-space-xs">
+<div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col items-center text-center">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">24 min</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5 leading-tight">T. prom. resolución</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col items-center text-center">
+<span class="font-headline-sm text-headline-sm text-secondary font-bold">98.4%</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5 leading-tight">Eficacia Mendoza</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col items-center text-center">
+<span class="font-headline-sm text-headline-sm text-tertiary font-bold">0</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5 leading-tight">Reincidentes libres</span>
+</div>
+</div>
+</div>
+<!-- Resolution Feedback Toast/Alert (Interactive feedback) -->
+<div class="hidden fixed bottom-24 left-4 right-4 z-50 p-space-md rounded-xl bg-inverse-surface text-inverse-on-surface shadow-xl flex items-center gap-3 transition-all duration-300" id="action-toast">
+<span class="material-symbols-outlined text-secondary text-[24px]">security_update_good</span>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-label-lg text-label-lg font-bold" id="toast-title">Acción registrada</span>
+<span class="font-body-sm text-body-sm truncate text-surface-variant" id="toast-desc">DNI bloqueado en el registro provincial.</span>
+</div>
+<button class="p-1 rounded-full text-inverse-on-surface hover:bg-surface-container/20" onclick="document.getElementById('action-toast').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<script>
+  (function() {
+    const toast = document.getElementById('action-toast');
+    const toastTitle = document.getElementById('toast-title');
+    const toastDesc = document.getElementById('toast-desc');
+
+    function showFeedback(title, desc) {
+      if (!toast) return;
+      toastTitle.textContent = title;
+      toastDesc.textContent = desc;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        if (!toast.classList.contains('hidden')) {
+          toast.classList.add('hidden');
+        }
+      }, 4000);
+    }
+
+    const btnBan = document.getElementById('btn-ban');
+    if (btnBan) {
+      btnBan.addEventListener('click', () => {
+        showFeedback('Cuenta #USR-8419 Eliminada', 'DNI bloqueado para futuros registros en Mendoza.');
+      });
+    }
+
+    const btnSuspend = document.getElementById('btn-suspend');
+    if (btnSuspend) {
+      btnSuspend.addEventListener('click', () => {
+        showFeedback('Suspensión por 15 Días Aplicada', 'El usuario no podrá publicar ni pactar favores.');
+      });
+    }
+
+    const btnDismiss = document.getElementById('btn-dismiss');
+    if (btnDismiss) {
+      btnDismiss.addEventListener('click', () => {
+        showFeedback('Reportes Desestimados', 'Ficha archivada como falsa alarma.');
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_16px_rgba(11,28,48,0.04)]" data-active-classes="text-primary font-bold"><div class="flex justify-between items-center h-20 px-space-xs max-w-md mx-auto"><a class="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-[56px] h-14 text-on-surface-variant transition-all" data-path="explorar" href="#"><span class="material-symbols-outlined text-[24px]">style</span><span class="font-label-sm text-label-sm">Explorar</span></a><a class="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-[56px] h-14 text-on-surface-variant transition-all" data-path="ofertas" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">handshake</span><span class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-secondary"></span></div><span class="font-label-sm text-label-sm">Ofertas</span></a><a class="flex flex-col items-center justify-center flex-1 min-w-[56px] h-14 -mt-4" data-path="publicar" href="#"><div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg active:scale-95 transition-transform"><span class="material-symbols-outlined text-[26px]">add</span></div><span class="font-label-sm text-label-sm text-primary font-semibold mt-0.5">Publicar</span></a><a class="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-[56px] h-14 text-on-surface-variant transition-all" data-path="notificaciones" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="absolute -top-1 -right-2 px-1 min-w-[16px] h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] leading-none flex items-center justify-center font-bold">3</span></div><span class="font-label-sm text-label-sm">Avisos</span></a><a class="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-[56px] h-14 text-on-surface-variant transition-all" data-path="perfil-admin" href="#"><span class="material-symbols-outlined text-[24px]">manage_accounts</span><span class="font-label-sm text-label-sm">Perfil</span></a></div></nav></body></html>

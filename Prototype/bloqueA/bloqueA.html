@@ -1,0 +1,51 @@
+<!-- =========================================================================
+     BLOQUE A · Cuenta y verificación (Arianly)
+     Este archivo tiene 2 partes para pegar en Prototype/index.html:
+       1) El bloque de ESTILOS (la etiqueta style de abajo): va arriba, en la sección
+          "ESTILOS PROPIOS POR BLOQUE" dentro del head.
+       2) El contenedor con id bloqueA_cuenta-root (al final de este archivo): reemplaza TODO
+          el div de ejemplo que está dentro de la sección view-perfil-admin
+          (el que dice "Bloque A · Arianly").
+     La lógica va en bloqueA.js (reemplaza la función vacía bloqueA_render()).
+     ========================================================================= -->
+
+<style>
+  /* bloqueA_ · Traducción de los tokens tipográficos de Stitch (font-label-md, text-body-sm, etc.)
+     que NO existen en el Tailwind de index.html. Se usan como clases bloqueA-xxx. */
+  #bloqueA_cuenta-root { font-family: "Plus Jakarta Sans", sans-serif; }
+  .bloqueA-hxl { font-size: 28px; line-height: 34px; letter-spacing: -0.02em; font-weight: 800; }
+  .bloqueA-hlg { font-size: 24px; line-height: 32px; letter-spacing: -0.02em; font-weight: 700; }
+  .bloqueA-hmd { font-size: 20px; line-height: 26px; letter-spacing: -0.015em; font-weight: 700; }
+  .bloqueA-hsm { font-size: 18px; line-height: 24px; letter-spacing: -0.01em; font-weight: 600; }
+  .bloqueA-llg { font-size: 14px; line-height: 18px; letter-spacing: 0.01em; font-weight: 600; }
+  .bloqueA-lmd { font-size: 12px; line-height: 16px; letter-spacing: 0.02em; font-weight: 600; }
+  .bloqueA-lsm { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 700; }
+  .bloqueA-bmd { font-size: 14px; line-height: 20px; font-weight: 400; }
+  .bloqueA-bsm { font-size: 13px; line-height: 18px; font-weight: 500; }
+
+  /* Pesos extra (con ! para ganarle a la clase tipográfica) */
+  #bloqueA_cuenta-root .\!font-bold { font-weight: 700 !important; }
+  #bloqueA_cuenta-root .\!font-extrabold { font-weight: 800 !important; }
+  #bloqueA_cuenta-root .\!font-semibold { font-weight: 600 !important; }
+
+  .bloqueA-fill { font-variation-settings: "FILL" 1; }
+  .bloqueA-noscroll { scrollbar-width: none; }
+  .bloqueA-noscroll::-webkit-scrollbar { display: none; }
+
+  /* Checkbox propio (el de Stitch no mostraba el tilde) */
+  .bloqueA-chk input[type="checkbox"] { position: absolute; inset: 0; width: 20px; height: 20px; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+  .bloqueA-chk .box { width: 20px; height: 20px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(11,28,48,.18); display: flex; align-items: center; justify-content: center; transition: background .15s; }
+  .bloqueA-chk .box .material-symbols-outlined { opacity: 0; transition: opacity .15s; }
+  .bloqueA-chk input:checked + .box { background: #3525cd; }
+  .bloqueA-chk input:checked + .box .material-symbols-outlined { opacity: 1; }
+  .bloqueA-chk input:focus-visible + .box { outline: 2px solid #3525cd; outline-offset: 2px; }
+
+  /* Foco visible y campos con error */
+  #bloqueA_cuenta-root input:focus-visible, #bloqueA_cuenta-root textarea:focus-visible, #bloqueA_cuenta-root select:focus-visible,
+  #bloqueA_cuenta-root button:focus-visible, #bloqueA_cuenta-root a:focus-visible { outline: 2px solid #3525cd; outline-offset: 2px; }
+  #bloqueA_cuenta-root [aria-invalid="true"] { box-shadow: 0 0 0 2px #ba1a1a; }
+  @media (prefers-reduced-motion: reduce) { #bloqueA_cuenta-root * { transition: none !important; } }
+</style>
+
+<!-- Contenedor del Bloque A (sin tarjeta alrededor: la lógica pinta las pantallas completas) -->
+<div id="bloqueA_cuenta-root" class="flex flex-col w-full"></div>

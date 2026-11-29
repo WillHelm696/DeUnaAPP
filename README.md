@@ -19,12 +19,18 @@ Abrir `http://localhost:4173` en el navegador. También puede abrirse `index.htm
 5. Mostrar el comprobante y la división 80% / 20%.
 6. Entrar a `Admin` para aprobar/rechazar verificaciones y publicaciones.
 
-## Reparto sugerido
+## Guías y pantallas
 
-- Arianly: completar registro, DNI, perfil público y medio de cobro en el bloque de cuenta.
-- Gimena: ampliar publicación, mis publicaciones y revisión administrativa.
-- Lisandro: mejorar exploración, filtros, ofertas y estados vacíos.
-- Mateo: completar chat, cancelación, reembolso y ubicación.
-- William: completar notificaciones, reportes, bloqueos y ensamblado final.
+- Guía de trabajo y ensamblado por integrante: [Prototype/GUIA-TRABAJO.md](Prototype/GUIA-TRABAJO.md)
+- Índice de pantallas exportadas de Stitch: [Prototype/screens/README.md](Prototype/screens/README.md)
+- Registro de prompts: [PROMPTS.md](PROMPTS.md)
+
+## Reparto según Plan v3.1
+
+- **Arianly (Bloque A):** registro, DNI, perfil único y medio de cobro.
+- **Lisandro (Bloques B y C):** nueva publicación, mis publicaciones, exploración, filtros y ofertas.
+- **Mateo (Bloque D):** pago simulado (80/20), comprobante, chat, cancelación, reembolso y ubicación.
+- **William (Bloque E + ensamblado):** notificaciones, reportes, bloqueos, panel admin y ensamblado final en `Prototype/index.html`.
+- **Gimena (Validación):** matriz de validación y recorrido completo de punta a punta.
 
 No eliminar los IDs/estados de esta entrega. Mantener el único `index.html` como requisito de presentación.

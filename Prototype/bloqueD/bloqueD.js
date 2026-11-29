@@ -152,6 +152,7 @@ function bloqueD_normalize(c) {
   c.ubicacionCompartida = !!c.ubicacionCompartida;
   c.conReclamo = !!c.conReclamo;
   c.liquidado = !!c.liquidado;
+  c.montoReembolsado = Number(c.montoReembolsado) || 0;
   return c;
 }
 
@@ -165,6 +166,7 @@ function bloqueD_ensure() {
   DEUNA_STATE.contrataciones.forEach((c) => {
     const antes = JSON.stringify(c);
     bloqueD_normalize(c);
+    bloqueD_syncReclamo(c);
     if (JSON.stringify(c) !== antes) cambio = true;
   });
 
@@ -241,6 +243,88 @@ function bloqueD_deadlineReclamo(c) {
   const fecha = new Date(String(c.fechaTentativa || "").replace(" ", "T"));
   if (isNaN(fecha.getTime())) return null;
   return new Date(fecha.getTime() + ((Number(c.duracionHoras) || 2) + 48) * 3600000);
+}
+
+// RF-31: el servicio "empieza" a la fecha/hora tentativa acordada.
+function bloqueD_servicioIniciado(c) {
+  const fecha = new Date(String(c.fechaTentativa || "").replace(" ", "T"));
+  return !isNaN(fecha.getTime()) && Date.now() >= fecha.getTime();
+}
+
+// RF-23 / RN-24: el chat se habilita recién después del cobro.
+function bloqueD_chatHabilitado(c) {
+  return !!c && c.estadoPago !== "pendiente";
+}
+
+// RF-31: solo se cancela con el pago retenido y antes de que se libere / empiece el servicio.
+// Devuelve el motivo por el que NO se puede cancelar, o "" si se puede.
+function bloqueD_motivoNoCancelar(c) {
+  if (c.estadoPago === "pendiente") return "Todavía no hay pago retenido: no hay nada para reembolsar.";
+  if (c.estadoPago === "liberado" || c.estadoPago === "reembolsado" || c.liquidado) return "La contratación ya está cerrada.";
+  if (c.conReclamo) return "Hay un reclamo abierto: lo resuelve el administrador.";
+  if (bloqueD_servicioIniciado(c)) return "El servicio ya comenzó: solo podés pedir reembolso por reclamo.";
+  return "";
+}
+
+function bloqueD_reclamoDe(c) {
+  if (!c.reclamoId) return null;
+  return (DEUNA_STATE.reclamos || []).find((r) => r.id === c.reclamoId) || null;
+}
+
+// RF-32 / RF-41: cuando el administrador resuelve el reclamo (total, parcial o rechazo),
+// se refleja en la contratación. Contrato con el panel Admin (Bloque E):
+// reclamo.estado = "resuelto" | "rechazado"
+// reclamo.resolucion = "total" | "parcial" | "rechazo"
+// reclamo.montoReembolsado (solo parcial) y reclamo.motivoAdmin
+function bloqueD_syncReclamo(c) {
+  if (!c.conReclamo) return false;
+  const r = bloqueD_reclamoDe(c);
+  if (!r || r.estado === "abierto") return false;
+  const res = r.resolucion || (r.estado === "rechazado" ? "rechazo" : (r.estado === "resuelto" ? "total" : ""));
+  if (!res) return false;
+
+  c.conReclamo = false;
+  c.resolucionReclamo = res;
+  c.motivoResolucion = r.motivoAdmin || "";
+
+  if (res === "total") {
+    c.montoReembolsado = c.monto;
+    c.estadoPago = "reembolsado";
+    c.estadoServicio = "cancelado";
+    c.liquidado = true;
+    bloqueD_notify("Reclamo resuelto: reembolso total", "El administrador devolvió " + bloqueD_money(c.monto) + " al solicitante.", "reclamo");
+  } else if (res === "parcial") {
+    const m = Math.min(Math.max(Number(r.montoReembolsado) || 0, 0), c.monto);
+    c.montoReembolsado = m;
+    c.estadoPago = "reembolsado";
+    c.estadoServicio = "completado";
+    c.liquidado = true;
+    bloqueD_notify("Reclamo resuelto: reembolso parcial", "El administrador devolvió " + bloqueD_money(m) + " de " + bloqueD_money(c.monto) + " al solicitante.", "reclamo");
+  } else {
+    c.montoReembolsado = 0;
+    c.estadoPago = "liberado";
+    c.estadoServicio = "completado";
+    if (!c.liquidado) bloqueD_sumarCompletados(c);
+    c.liquidado = true;
+    bloqueD_notify("Reclamo rechazado", "El administrador rechazó el reclamo: se liberó el pago al oferente.", "reclamo");
+  }
+  return true;
+}
+
+function bloqueD_resolucionHTML(c) {
+  const r = bloqueD_reclamoDe(c);
+  const res = c.resolucionReclamo || (r && r.resolucion) || "";
+  if (!res) return "";
+  const motivo = c.motivoResolucion || (r && r.motivoAdmin) || "";
+  const motivoHTML = motivo ? '<span class="block font-normal mt-1">Motivo del administrador: ' + bloqueD_esc(motivo) + "</span>" : "";
+  const monto = c.montoReembolsado || (r && Number(r.montoReembolsado)) || 0;
+  const texto = res === "parcial"
+    ? "Reembolso parcial: se devolvieron " + bloqueD_money(monto) + " de " + bloqueD_money(c.monto) + " al solicitante."
+    : res === "total"
+      ? "Reclamo resuelto a favor del solicitante: reembolso total de " + bloqueD_money(c.monto) + "."
+      : "Reclamo rechazado por el administrador: el pago se liberó al oferente.";
+  const clase = res === "rechazo" ? "bg-surface-container-high text-on-surface" : "bg-error-container text-on-error-container";
+  return `<div class="rounded-xl ${clase} p-3 text-xs font-bold">${bloqueD_esc(texto)}${motivoHTML}</div>`;
 }
 
 function bloqueD_ensureTemplate() {
@@ -422,6 +506,7 @@ function bloqueD_comprobanteHTML(c) {
         ${bloqueD_fila("Comisión DeUna (20%)", bloqueD_money(c.comision), "Protección y mediación")}
         ${bloqueD_fila("Medio de abono", medio, "Tarjeta de prueba")}
         ${bloqueD_fila("Total abonado", bloqueD_money(c.monto), "Sin recargos")}
+        ${c.montoReembolsado > 0 ? bloqueD_fila("Reembolsado", bloqueD_money(c.montoReembolsado), c.montoReembolsado >= c.monto ? "Reembolso total" : "Reembolso parcial") : ""}
       </div>
     </div>
 
@@ -557,6 +642,8 @@ function bloqueD_cierreHTML(c) {
   const deadline = bloqueD_deadlineReclamo(c);
   const vencido = deadline && Date.now() > deadline.getTime();
   const puedeReclamar = c.estadoPago === "retenido" && !c.conReclamo && !vencido;
+  const motivoNoCancelar = bloqueD_motivoNoCancelar(c);
+  const puedeCancelar = !motivoNoCancelar;
 
   const paso = (target, etiqueta) => {
     const estado = c.confirmaciones[target];
@@ -636,14 +723,18 @@ function bloqueD_cierreHTML(c) {
       Liberación automática a las 48 h del horario previsto de finalización si no hay reclamo abierto.
     </p>
 
-    ${c.estadoPago === "reembolsado"
+    ${bloqueD_resolucionHTML(c)}
+    ${c.estadoPago === "reembolsado" && !c.resolucionReclamo
       ? '<div class="rounded-xl bg-error-container text-on-error-container p-3 text-xs font-bold">Reembolso total aplicado: ambos cancelaron antes del servicio.</div>'
-      : `<button type="button" data-bloque-d-action="cancelar"
-          class="w-full h-10 rounded-xl bg-surface-container-high text-on-surface text-xs font-bold flex items-center justify-center gap-2 active:scale-95"
-          ${liquidado ? "disabled opacity-50" : ""}>
+      : c.resolucionReclamo
+        ? ""
+        : `<button type="button" data-bloque-d-action="cancelar"
+          class="w-full h-10 rounded-xl bg-surface-container-high text-on-surface text-xs font-bold flex items-center justify-center gap-2 active:scale-95 ${puedeCancelar ? "" : "opacity-50"}"
+          ${puedeCancelar ? "" : "disabled"}>
           <span class="material-symbols-outlined text-[16px]">cancel</span>
           Cancelar contratación (${c.cancelaciones[party || "solicitante"] ? "esperando a la otra parte" : "de común acuerdo"})
-        </button>`}
+        </button>
+        ${puedeCancelar ? "" : `<p class="text-[11px] text-on-surface-variant text-center">${bloqueD_esc(motivoNoCancelar)}</p>`}`}
 
     ${c.conReclamo
       ? `<div class="rounded-xl bg-secondary-fixed p-3 text-xs font-semibold text-on-secondary-fixed flex items-center gap-2">
@@ -676,7 +767,20 @@ function bloqueD_onClick(event) {
     return;
   }
   if (accion === "tab") {
-    bloqueD_ui.tab = boton.dataset.bloqueDTab || "pago";
+    const destino = boton.dataset.bloqueDTab || "pago";
+    if (c && destino === "chat" && !bloqueD_chatHabilitado(c)) {
+      showToast("El chat se habilita después del pago");
+      bloqueD_ui.tab = "pago";
+      bloqueD_render();
+      return;
+    }
+    if (c && destino === "comprobante" && c.estadoPago === "pendiente") {
+      showToast("El comprobante se genera cuando se confirma el pago");
+      bloqueD_ui.tab = "pago";
+      bloqueD_render();
+      return;
+    }
+    bloqueD_ui.tab = destino;
     bloqueD_render();
     return;
   }
@@ -736,6 +840,7 @@ function bloqueD_onClick(event) {
       "Acreditación oferente (80%): " + bloqueD_money(c.montoOferente),
       "Comisión DeUna (20%): " + bloqueD_money(c.comision),
       "Estado: " + bloqueD_estadoLabel(c.estadoPago),
+      ...(c.montoReembolsado > 0 ? ["Reembolsado: " + bloqueD_money(c.montoReembolsado)] : []),
       "Medio de abono: " + ((c.comprobante && c.comprobante.medio) || "Tarjeta simulada")
     ].join("\n");
     const url = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
@@ -745,6 +850,13 @@ function bloqueD_onClick(event) {
     enlace.click();
     URL.revokeObjectURL(url);
     showToast("Comprobante descargado");
+    return;
+  }
+
+  if ((accion === "mensaje" || accion === "imagen" || accion === "ubicacion") && !bloqueD_chatHabilitado(c)) {
+    showToast("El chat se habilita después del pago");
+    bloqueD_ui.tab = "pago";
+    bloqueD_render();
     return;
   }
 
@@ -834,14 +946,17 @@ function bloqueD_onClick(event) {
       showToast("Cambiá a Solicitante u Oferente para cancelar");
       return;
     }
-    if (c.estadoPago === "liberado" || c.estadoPago === "reembolsado") {
-      showToast("La contratación ya está cerrada");
+    const motivoNo = bloqueD_motivoNoCancelar(c);
+    if (motivoNo) {
+      showToast(motivoNo);
       return;
     }
     c.cancelaciones[party] = !c.cancelaciones[party];
     if (c.cancelaciones.solicitante && c.cancelaciones.oferente) {
       c.estadoPago = "reembolsado";
       c.estadoServicio = "cancelado";
+      c.montoReembolsado = c.monto;
+      c.liquidado = true;
       bloqueD_notify("Reembolso total", "Ambas partes cancelaron antes del servicio: se devolvió el 100%.", "servicio");
       showToast("Reembolso total automático aplicado");
     } else {
@@ -924,7 +1039,8 @@ function bloqueD_render() {
   root.innerHTML = plantilla ? plantilla.innerHTML : bloqueD_TEMPLATE_HTML;
 
   const c = bloqueD_active();
-  const tab = bloqueD_ui.tab || bloqueD_defaultTab(c);
+  let tab = bloqueD_ui.tab || bloqueD_defaultTab(c);
+  if (c && c.estadoPago === "pendiente" && (tab === "chat" || tab === "comprobante")) tab = "pago";
   bloqueD_ui.tab = tab;
 
   root.querySelectorAll("[data-bloque-d-action='tab']").forEach((boton) => {
@@ -933,6 +1049,16 @@ function bloqueD_render() {
     boton.classList.toggle("text-on-primary", activo);
     boton.classList.toggle("text-on-surface-variant", !activo);
   });
+
+  const tabChat = root.querySelector("#bloqueD_tabChat");
+  if (tabChat) {
+    const bloqueado = !c || !bloqueD_chatHabilitado(c);
+    tabChat.classList.toggle("opacity-60", bloqueado);
+    tabChat.setAttribute("aria-disabled", bloqueado ? "true" : "false");
+    tabChat.innerHTML = bloqueado
+      ? '<span class="material-symbols-outlined text-[13px] align-middle">lock</span> Chat'
+      : "Chat";
+  }
 
   const panel = document.getElementById("bloqueD_panel");
   if (!panel) return;

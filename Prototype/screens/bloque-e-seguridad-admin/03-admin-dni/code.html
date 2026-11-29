@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>DeUnaAPP - Pedí, conectá y acordá</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100vh;margin:0;padding:0;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#0b1c30", "on-secondary-fixed-variant": "#92002a", "secondary-fixed-dim": "#ffb2b7", "inverse-on-surface": "#eaf1ff", "surface-bright": "#f8f9ff", "error": "#ba1a1a", "on-surface-variant": "#464555", "secondary-fixed": "#ffdadb", "surface-container-highest": "#d3e4fe", "on-secondary-container": "#fffbff", "on-error-container": "#93000a", "outline-variant": "#c7c4d8", "surface-container-high": "#dce9ff", "inverse-primary": "#c3c0ff", "secondary-container": "#dc2c4f", "surface-container": "#e5eeff", "surface": "#f8f9ff", "surface-variant": "#d3e4fe", "on-tertiary-container": "#bedfff", "tertiary-fixed": "#cce5ff", "secondary": "#b90538", "surface-container-low": "#eff4ff", "primary": "#3525cd", "primary-container": "#4f46e5", "on-surface": "#0b1c30", "primary-fixed-dim": "#c3c0ff", "inverse-surface": "#213145", "surface-tint": "#4d44e3", "tertiary-container": "#00659a", "tertiary-fixed-dim": "#93ccff", "surface-dim": "#cbdbf5", "on-tertiary-fixed-variant": "#004b73", "on-primary-fixed": "#0f0069", "on-secondary-fixed": "#40000d", "on-primary-fixed-variant": "#3323cc", "error-container": "#ffdad6", "primary-fixed": "#e2dfff", "on-error": "#ffffff", "background": "#f8f9ff", "outline": "#777587", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#001d31", "on-primary-container": "#dad7ff", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "on-primary": "#ffffff", "tertiary": "#004c76" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "space-lg": "1.5rem", "margin-mobile": "1rem", "space-md": "1rem", "gutter-mobile": "0.75rem", "margin": "1.5rem", "space-xl": "2.25rem", "space-sm": "0.5rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-md": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-xl": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"] }, "fontSize": { "headline-md": ["20px", {"lineHeight": "26px", "letterSpacing": "-0.015em", "fontWeight": "700"}], "headline-xl-mobile": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "800"}], "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400"}], "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "headline-xl": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700"}], "headline-sm": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "label-lg": ["14px", {"lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600"}], "body-sm": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen relative"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-28 px-margin-mobile flex flex-col justify-center gap-space-xs"><div class="flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">bolt</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-none tracking-tight">DeUnaAPP</span><span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-0.5 mt-0.5"><span class="material-symbols-outlined text-[13px] text-secondary">location_on</span>Mendoza · 10 km</span></div></div><div class="flex items-center gap-space-xs"><button class="h-9 px-space-sm rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md flex items-center gap-1 active:scale-95 transition-transform" onclick="document.getElementById('demo-modal').classList.toggle('hidden')" type="button"><span class="material-symbols-outlined text-[16px]">electric_bolt</span><span>Demo</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="flex items-center gap-space-xs overflow-x-auto pb-0.5"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute left-2 text-[16px] text-primary pointer-events-none">badge</span><select aria-label="Seleccionar rol para demo" class="w-full h-8 pl-7 pr-6 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md appearance-none focus:outline-none focus:ring-1 focus:ring-primary"><option selected="" value="solicitante">Rol: Solicitante (Pedir favor/servicio)</option><option value="oferente">Rol: Oferente (Prestar servicio)</option><option value="administrador">Rol: Administrador</option><option value="cuenta_nueva">Rol: Cuenta nueva (sin verificar)</option></select><span class="material-symbols-outlined absolute right-2 text-[16px] text-on-surface-variant pointer-events-none">expand_more</span></div></div></div></header><div class="hidden fixed inset-0 z-50 flex items-end justify-center p-margin-mobile bg-on-background/30 backdrop-blur-sm" id="demo-modal" onclick="if(event.target === this) this.classList.add('hidden')"><div class="w-full max-w-sm rounded-xl bg-surface-container-lowest p-space-md shadow-[0_20px_32px_-6px_rgba(15,23,42,0.12)] flex flex-col gap-space-sm"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs text-primary font-headline-sm text-headline-sm"><span class="material-symbols-outlined text-[20px]">settings_timelapse</span><span>Acciones Rápidas Demo</span></div><button class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low" onclick="document.getElementById('demo-modal').classList.add('hidden')" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button></div><p class="font-body-sm text-body-sm text-on-surface-variant">Simulá el flujo de tiempo y la validación de garantías en Mendoza.</p><div class="flex flex-col gap-space-xs pt-space-xs"><button class="h-11 px-space-md rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-between hover:bg-surface-container-high transition-colors" type="button"><span>Avanzar +72 h (vencer ofertas)</span><span class="material-symbols-outlined text-[18px] text-secondary">hourglass_bottom</span></button><button class="h-11 px-space-md rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-between hover:bg-surface-container-high transition-colors" type="button"><span>Avanzar +48 h (liberar pagos)</span><span class="material-symbols-outlined text-[18px] text-tertiary-container">verified_user</span></button><button class="h-11 px-space-md rounded-lg bg-error-container text-on-error-container font-label-md text-label-md flex items-center justify-between hover:opacity-90 transition-opacity" type="button"><span>Reiniciar datos de ejemplo</span><span class="material-symbols-outlined text-[18px]">restart_alt</span></button></div></div></div><main class="flex flex-col relative w-full pt-28 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full px-margin-mobile gap-space-md pb-space-xl">
+<!-- Header de Sección: Administrador Único -->
+<section class="flex flex-col gap-space-xs mt-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">shield_person</span>
+        Panel de Moderación
+      </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+        En Vivo
+      </span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface">Administrador único</h1>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+      Gestión de identidad, seguridad comunitaria y moderación directa en Mendoza.
+    </p>
+</section>
+<!-- Sub-Navegación por Pestañas -->
+<nav aria-label="Secciones de moderación" class="flex items-center gap-space-xs overflow-x-auto pb-1 -mx-margin-mobile px-margin-mobile no-scrollbar">
+<!-- Pestaña Activa: DNI (2) -->
+<button class="h-10 px-4 rounded-full bg-primary-container text-on-secondary-container font-label-md text-label-md flex items-center gap-2 shadow-sm shrink-0 transition-transform active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+<span>DNI</span>
+<span class="h-5 px-1.5 rounded-full bg-surface-container-lowest text-primary-container font-label-sm text-label-sm flex items-center justify-center">2</span>
+</button>
+<!-- Publicaciones (3) -->
+<button class="h-10 px-4 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center gap-2 shrink-0 hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">post_add</span>
+<span>Publicaciones</span>
+<span class="h-5 px-1.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center justify-center">3</span>
+</button>
+<!-- Reportes 3+ (1) -->
+<button class="h-10 px-4 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center gap-2 shrink-0 hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">flag</span>
+<span>Reportes 3+</span>
+<span class="h-5 px-1.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm flex items-center justify-center">1</span>
+</button>
+<!-- Reclamos (2) -->
+<button class="h-10 px-4 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center gap-2 shrink-0 hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">gavel</span>
+<span>Reclamos</span>
+<span class="h-5 px-1.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center justify-center">2</span>
+</button>
+<!-- Historial -->
+<button class="h-10 px-4 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5 shrink-0 hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span>Historial</span>
+</button>
+</nav>
+<!-- Banner Destacado: Privacidad y Protección de Datos Biométricos -->
+<aside class="flex flex-col gap-space-xs p-space-md rounded-xl bg-error-container text-on-error-container shadow-sm relative overflow-hidden">
+<div class="flex items-start gap-space-xs">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">security_update_warning</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<h2 class="font-headline-sm text-headline-sm leading-snug">Privacidad de Datos Biométricos (Ley 25.326)</h2>
+<p class="font-body-sm text-body-sm leading-relaxed opacity-95">
+          Al aprobar o rechazar, las fotos del DNI se eliminan de inmediato de los servidores por protocolo de privacidad y protección de datos biométricos en Mendoza.
+        </p>
+</div>
+</div>
+</aside>
+<!-- Barra de Estatus y Límite Operativo -->
+<div class="flex items-center justify-between px-space-xs text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-lg text-label-lg text-on-surface">2 verificaciones pendientes</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm bg-surface-container-high px-2.5 py-1 rounded-full text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">timer</span>
+<span>Plazo límite: 24 h</span>
+</div>
+</div>
+<!-- TARJETA 1: Sofía P. (Mendoza Capital) -->
+<article class="flex flex-col gap-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-md transition-all" id="card-verif-sofia">
+<!-- Fila Superior: Perfil + Tags -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="A bright, high-resolution portrait photograph of Sofia, a 24-year-old Argentine woman from Mendoza with warm brown hair and a friendly, confident expression, soft daytime natural lighting in an urban setting with subtle indigo tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIxMdqo7uo9nuIGwIM-c64kcIjfLr_-ZoHNOs7Uebmgv0wo0KrV4FauPWbryZWXqegrw5odLHuoQLTub3XmRAfR5tLKfUjysm4o6ZU_EiTjd38TTKLokn4Svx7Zer2AxA3VStTqqvJmISRCrDA3Qd1z-YYspqcYngAR6flGYA2jklDfV5c101bVOYkWknKJ8lcV5UYGkDY4ELAGVV8ZwparNy1CC38iFwEVEdnJs5o"/>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-md text-headline-md text-on-surface">Sofía P.</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(24 años)</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-primary">location_on</span>
+<span>Mendoza Capital</span>
+<span class="mx-0.5">·</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-primary font-bold">Solicitante</span>
+</div>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        +18 verificado
+      </span>
+</div>
+<!-- Indicador de Tiempo Restante -->
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">schedule</span>
+        Solicitado hace 3 h
+      </span>
+<span class="text-tertiary font-bold">Quedan 21 h (Plazo 24 h)</span>
+</div>
+<!-- Vistas Previas Confidenciales de DNI -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">DNI Frente y Dorso</span>
+<span class="font-label-sm text-label-sm text-secondary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">lock</span>
+          Acceso Encriptado
+        </span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Frente -->
+<div class="relative h-28 rounded-lg overflow-hidden bg-surface-container-high flex flex-col justify-end p-2 shadow-sm">
+<img class="absolute inset-0 w-full h-full object-cover opacity-85 filter blur-[0.3px]" data-alt="Simulated official Argentine national identity card front view, sharp details, blue and white color grading, slightly angled tactile card texture with biometric hologram markings and subtle confidential watermark overlays." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzr_7KLIg1duRRRgbS1zH4AePNgHo8dKMXsxVT9h9Ln14uvBTmjSh-YT6W_Tx0VejxOHqiGxAC4NSvovyZBet9ZR8FFuW2HhlpqMUtcRVuICuDujB9QG-hZfj3ffPtmmQPmK8tXGrZI7MsKlyKvn-3ICHvpjCJXU1HyuHv_tfd-W3oZFcjZQV8zx_VGz30J-D7IRezGc10iK9hnXUy3n3nAoZ6lkxVqrOzh8fg4FxB"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/30 to-transparent pointer-events-none"></div>
+<div class="relative z-10 flex flex-col">
+<span class="font-label-sm text-[10px] tracking-wider text-inverse-on-surface font-extrabold uppercase">Confidencial · Solo Admin</span>
+<span class="font-body-sm text-[11px] text-inverse-on-surface/80">Frente DNI</span>
+</div>
+</div>
+<!-- Dorso -->
+<div class="relative h-28 rounded-lg overflow-hidden bg-surface-container-high flex flex-col justify-end p-2 shadow-sm">
+<img class="absolute inset-0 w-full h-full object-cover opacity-85 filter blur-[0.3px]" data-alt="Simulated Argentine national identity card back side, showing scanned barcode area, official seals, and security watermarks, clean studio lighting with strict privacy protection blur." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFm3x3u5xOnaC-ctCADQI5kRt9pCwHelDBqMudYJyavU3TcKjYXyH0lkZC0_735uR1Eu8LW-FUD4BIo3W6pflDzWSOqr013nF2h3saTLn-uBg07E2t1yPfzbRiw0v-4ulP6VQaaW6KOQJ26GCUQ_crySD_30-7odwrGUP-x-0uqmjqpjsiXll2xIyZYAgjrx1a2TRv-dUcf7GznkGTHDp6RqOGJ9M-LUWHFhh52P8B"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/30 to-transparent pointer-events-none"></div>
+<div class="relative z-10 flex flex-col">
+<span class="font-label-sm text-[10px] tracking-wider text-inverse-on-surface font-extrabold uppercase">Confidencial · Solo Admin</span>
+<span class="font-body-sm text-[11px] text-inverse-on-surface/80">Dorso DNI</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Comparativa Biométrica Facial -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-3">
+<div class="relative w-10 h-10 rounded-lg overflow-hidden bg-surface-container-high shrink-0">
+<img class="w-full h-full object-cover" data-alt="Biometric live selfie check crop of a young woman looking directly into the camera with clear ambient daylight in Mendoza, facial bounding box geometry overlay in subtle indigo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNl0CQH024yE_cTXfDOZio46QkM2JzIroG1M2qzlbuJBwBnu7nnxc9OJyikzGs3D4vpqabDdewWUvsZrbJC4supLXcHucxmo36M8TmgUb2VVdmIVTBn1Fx1mo-Sls2C5NvBz9IaNQmy-umBbQyw-Jum_K2CvCjfouv3sB6DL0GqjAgvyUao1EsAaGZt-bvQWV7cTQzf1kf18iKQ3mfWdtZiyzZeze-xBIv0DexJzLx"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Selfie Biométrica Facial</span>
+<span class="font-body-sm text-body-sm text-tertiary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">drafts</span>
+            Match 98% Alto
+          </span>
+</div>
+</div>
+<span class="px-2 py-1 rounded bg-surface-container-highest text-tertiary-container font-label-sm text-label-sm font-bold">
+        Óptimo
+      </span>
+</div>
+<!-- Botones de Acción -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 h-11 rounded-lg bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest font-label-lg text-label-lg flex items-center justify-center gap-1.5 transition-colors active:scale-98" onclick="rechazarSolicitud('card-verif-sofia', 'Sofía P.')" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+<span>Rechazar</span>
+</button>
+<button class="flex-1 h-11 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg flex items-center justify-center gap-1.5 shadow-sm transition-transform active:scale-98" onclick="aprobarSolicitud('card-verif-sofia', 'Sofía P.')" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Aprobar verificación</span>
+</button>
+</div>
+</article>
+<!-- TARJETA 2: Enzo G. (Godoy Cruz - Urgente) -->
+<article class="flex flex-col gap-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-md transition-all" id="card-verif-enzo">
+<!-- Fila Superior: Perfil + Tags -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="A crisp portrait of Enzo, a 19-year-old Argentine tradesperson and electrician apprentice in Godoy Cruz Mendoza, wearing a clean work polo shirt, bright candid outdoor lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNDWmQ_2Kz1I8aXrWuGI8nkTe4QA_Vr9FOKGlKE_6CVC8H1V8ZEcLtEUduOV_tKxEGE1xpDWzerhoc51YO1OhEiMb7MTPuz50OLJacEc_FSiHWYCBZ0nM1tsmVqfaXLnitrAmnfBxVRzd4CcGFV3AX2glV4UPOmwXo7qjRgS0YthgXhvibIUltJTvtn8kI2kIncUPfAfaNFslLq5FDyn1_YLmUwIwcwvnj4Aoym1X0"/>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-md text-headline-md text-on-surface">Enzo G.</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(19 años)</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-secondary">location_on</span>
+<span>Godoy Cruz</span>
+<span class="mx-0.5">·</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-bold">Oferente</span>
+</div>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        +18 verificado
+      </span>
+</div>
+<!-- Alerta Urgente: Plazo Crítico -->
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm animate-pulse">
+<span class="flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[16px] text-secondary">warning</span>
+        Solicitado hace 18 h
+      </span>
+<span class="bg-secondary text-on-secondary px-2 py-0.5 rounded font-extrabold">
+        Quedan 6 h (Urgente)
+      </span>
+</div>
+<!-- Vistas Previas Confidenciales con Advertencia de Reflejo -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">DNI Frente y Dorso</span>
+<span class="font-label-sm text-label-sm text-secondary-container font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">flare</span>
+          Posible reflejo en código
+        </span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Frente -->
+<div class="relative h-28 rounded-lg overflow-hidden bg-surface-container-high flex flex-col justify-end p-2 shadow-sm">
+<img class="absolute inset-0 w-full h-full object-cover opacity-85 filter blur-[0.2px]" data-alt="Front side preview of Argentine DNI card with official blue banner design and portrait photo zone, secure watermark over the name and ID number." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYEg8pjiiJIALkLMnhsZ9X8u45qZYukf1ntS3NSCz_LOlXV6LxXZ_T3uvCnCoCe6n9q2VomYmnLzygG5eyIxxA0BFQOPrXqhKw0EN8GhqSbfeGZj4H8Us63BHzG3SuxYostcGwMEEIv-P65ViKVmaEFUesk8Ufvas3JpQs7xVHSXHxW5B6wn7GKclaeH7y-l-V9XLyFXOqXTu3zUWW6dZTMZz7E9bbYSyztXOoXyGF"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/30 to-transparent pointer-events-none"></div>
+<div class="relative z-10 flex flex-col">
+<span class="font-label-sm text-[10px] tracking-wider text-inverse-on-surface font-extrabold uppercase">Confidencial · Solo Admin</span>
+<span class="font-body-sm text-[11px] text-inverse-on-surface/80">Frente DNI</span>
+</div>
+</div>
+<!-- Dorso con reflejo -->
+<div class="relative h-28 rounded-lg overflow-hidden bg-surface-container-high flex flex-col justify-end p-2 shadow-sm">
+<img class="absolute inset-0 w-full h-full object-cover opacity-80" data-alt="Back side preview of Argentine national identity card showing high glare reflection over the two-dimensional barcode area, camera flash artifact, security seal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCuT7ZqotqqvgCm7APb6DpTDtN_dBAIs4Jsy-yQVreK9ERPurbgpYa7zReUvJrH0FCIScmSMgMLDp_eLd8WZztv-keTU2qqciKpFcEIS67SFSYpRO8rOfNYdv0SZV86-u8RAq7eMYAs95KqybkdvgTcdH4ntACSKdpNE7cQyYcIlKVGO5IwXUhg4aFd0C-CpeLI8eQG1B3tvUg7Saj7SYJjUH1nR4NsZ1kcN9j3sHcl"/>
+<div class="absolute inset-0 bg-secondary/15 mix-blend-overlay pointer-events-none"></div>
+<div class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-[9px] font-bold">
+            Falta Nitidez
+          </div>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/20 to-transparent pointer-events-none"></div>
+<div class="relative z-10 flex flex-col">
+<span class="font-label-sm text-[10px] tracking-wider text-inverse-on-surface font-extrabold uppercase">Confidencial · Solo Admin</span>
+<span class="font-body-sm text-[11px] text-inverse-on-surface/80">Dorso DNI (Con Reflejo)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Campo Editable Obligatorio de Rechazo / Devolución -->
+<div class="flex flex-col gap-1.5 p-3 rounded-xl bg-surface-container-low">
+<label class="font-label-md text-label-md text-on-surface flex items-center justify-between" for="motivo-enzo">
+<span>Motivo de rechazo o nota de devolución:</span>
+<span class="text-secondary font-label-sm text-label-sm font-bold">Obligatorio si rechaza</span>
+</label>
+<div class="relative flex items-center">
+<input class="w-full h-10 px-3 pr-8 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm shadow-inner focus:outline-none focus:bg-surface-bright transition-all" id="motivo-enzo" placeholder="Escribí el motivo para el oferente..." type="text" value="Reflejo de luz sobre el código de barras del dorso"/>
+<span class="material-symbols-outlined absolute right-2.5 text-[18px] text-on-surface-variant pointer-events-none">edit_note</span>
+</div>
+<p class="font-label-sm text-[11px] text-on-surface-variant">Se enviará como push directo a Enzo con botón de re-captura guiada.</p>
+</div>
+<!-- Botones de Acción Enzo -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 h-11 px-2 rounded-lg bg-secondary-container text-on-secondary-container hover:bg-secondary font-label-md text-label-md flex items-center justify-center gap-1 shadow-sm transition-transform active:scale-98" onclick="pedirReenvioEnzo()" type="button">
+<span class="material-symbols-outlined text-[17px]">replay</span>
+<span>Rechazar y Pedir Reenvío</span>
+</button>
+<button class="flex-1 h-11 px-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md flex items-center justify-center gap-1 shadow-sm transition-transform active:scale-98" onclick="aprobarSolicitud('card-verif-enzo', 'Enzo G.')" type="button">
+<span class="material-symbols-outlined text-[17px]">verified</span>
+<span>Aprobar verificación</span>
+</button>
+</div>
+</article>
+<!-- Métricas de Resumen al Pie -->
+<section class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-[20px]">how_to_reg</span>
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider">Mendoza Activa</span>
+</div>
+<span class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface font-extrabold tracking-tight">148</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Vecinos validados (Mes)</span>
+</div>
+<div class="flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low shadow-sm">
+<div class="flex items-center gap-1.5 text-tertiary">
+<span class="material-symbols-outlined text-[20px]">speed</span>
+<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider">Agilidad</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface font-extrabold tracking-tight">14</span>
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-semibold">min</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tiempo promedio respuesta</span>
+</div>
+</section>
+<!-- Feedback Toast Dinámico -->
+<div class="hidden fixed bottom-24 inset-x-4 z-50 p-space-md rounded-xl bg-inverse-surface text-inverse-on-surface shadow-2xl flex items-center justify-between transition-all" id="admin-toast">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-tertiary-fixed-dim" id="admin-toast-icon">task_alt</span>
+<span class="font-body-md text-body-md" id="admin-toast-msg">Acción completada</span>
+</div>
+<span class="font-label-sm text-label-sm text-inverse-on-surface/70">Archivos borrados ✓</span>
+</div>
+</div>
+<script>
+  function mostrarToast(mensaje, icono = 'task_alt') {
+    const toast = document.getElementById('admin-toast');
+    const msg = document.getElementById('admin-toast-msg');
+    const icon = document.getElementById('admin-toast-icon');
+    if (!toast) return;
+    
+    msg.textContent = mensaje;
+    icon.textContent = icono;
+    toast.classList.remove('hidden');
+    toast.classList.add('flex');
+    
+    setTimeout(() => {
+      toast.classList.add('hidden');
+      toast.classList.remove('flex');
+    }, 3200);
+  }
+
+  function aprobarSolicitud(cardId, nombre) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    
+    card.style.transition = 'all 0.35s ease-out';
+    card.style.opacity = '0';
+    card.style.transform = 'scale(0.96) translateY(-8px)';
+    
+    setTimeout(() => {
+      card.innerHTML = `
+        <div class="flex items-center gap-3 p-4 rounded-xl bg-surface-container text-primary">
+          <span class="material-symbols-outlined text-[26px]">verified_user</span>
+          <div class="flex flex-col">
+            <span class="font-headline-sm text-headline-sm text-on-surface">${nombre} verificado/a</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">DNI eliminado de forma segura conforme Ley 25.326.</span>
+          </div>
+        </div>
+      `;
+      card.style.opacity = '1';
+      card.style.transform = 'none';
+      mostrarToast(`DNI de ${nombre} aprobado con éxito`);
+    }, 350);
+  }
+
+  function rechazarSolicitud(cardId, nombre) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    
+    card.style.transition = 'all 0.35s ease-out';
+    card.style.opacity = '0';
+    card.style.transform = 'scale(0.96) translateY(-8px)';
+    
+    setTimeout(() => {
+      card.innerHTML = `
+        <div class="flex items-center gap-3 p-4 rounded-xl bg-error-container text-on-error-container">
+          <span class="material-symbols-outlined text-[26px]">cancel</span>
+          <div class="flex flex-col">
+            <span class="font-headline-sm text-headline-sm">Solicitud de ${nombre} rechazada</span>
+            <span class="font-body-sm text-body-sm">Documentación purgada de los servidores.</span>
+          </div>
+        </div>
+      `;
+      card.style.opacity = '1';
+      card.style.transform = 'none';
+      mostrarToast(`Solicitud de ${nombre} rechazada`, 'info');
+    }, 350);
+  }
+
+  function pedirReenvioEnzo() {
+    const input = document.getElementById('motivo-enzo');
+    const motivo = input ? input.value : 'Reflejo en código';
+    const card = document.getElementById('card-verif-enzo');
+    
+    if (card) {
+      card.style.transition = 'all 0.35s ease-out';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.96) translateY(-8px)';
+      
+      setTimeout(() => {
+        card.innerHTML = `
+          <div class="flex items-center gap-3 p-4 rounded-xl bg-secondary-fixed text-on-secondary-fixed-variant">
+            <span class="material-symbols-outlined text-[26px]">send_time_extension</span>
+            <div class="flex flex-col">
+              <span class="font-headline-sm text-headline-sm">Reenvío solicitado a Enzo G.</span>
+              <span class="font-body-sm text-body-sm">Motivo: "${motivo}". Notificación enviada.</span>
+            </div>
+          </div>
+        `;
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+        mostrarToast('Notificación de reenvío enviada al vecino', 'forward_to_inbox');
+      }, 350);
+    }
+  }
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_16px_rgba(11,28,48,0.04)]" data-active-classes="text-primary font-bold"><div class="flex justify-between items-center h-20 px-space-xs max-w-md mx-auto"><a class="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-[56px] h-14 text-on-surface-variant transition-all" data-path="explorar" href="#"><span class="material-symbols-outlined text-[24px]">style</span><span class="font-label-sm text-label-sm">Explorar</span></a><a class="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-[56px] h-14 text-on-surface-variant transition-all" data-path="ofertas" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">handshake</span><span class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-secondary"></span></div><span class="font-label-sm text-label-sm">Ofertas</span></a><a class="flex flex-col items-center justify-center flex-1 min-w-[56px] h-14 -mt-4" data-path="publicar" href="#"><div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg active:scale-95 transition-transform"><span class="material-symbols-outlined text-[26px]">add</span></div><span class="font-label-sm text-label-sm text-primary font-semibold mt-0.5">Publicar</span></a><a class="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-[56px] h-14 text-on-surface-variant transition-all" data-path="notificaciones" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="absolute -top-1 -right-2 px-1 min-w-[16px] h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] leading-none flex items-center justify-center font-bold">3</span></div><span class="font-label-sm text-label-sm">Avisos</span></a><a class="flex flex-col items-center justify-center gap-0.5 flex-1 min-w-[56px] h-14 text-on-surface-variant transition-all" data-path="perfil-admin" href="#"><span class="material-symbols-outlined text-[24px]">manage_accounts</span><span class="font-label-sm text-label-sm">Perfil</span></a></div></nav></body></html>

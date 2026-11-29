@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'surface-variant': '#d3e4fe', 'primary-fixed': '#e2dfff', 'error-container': '#ffdad6', 'primary-fixed-dim': '#c3c0ff', 'tertiary': '#004c76', 'on-error': '#ffffff', 'on-surface': '#0b1c30', 'surface-container': '#e5eeff', 'inverse-on-surface': '#eaf1ff', 'secondary': '#b90538', 'on-error-container': '#93000a', 'on-tertiary-fixed-variant': '#004b73', 'secondary-container': '#dc2c4f', 'on-secondary': '#ffffff', 'surface-tint': '#4d44e3', 'surface-container-lowest': '#ffffff', 'surface-dim': '#cbdbf5', 'on-primary': '#ffffff', 'surface-bright': '#f8f9ff', 'on-surface-variant': '#464555', 'tertiary-fixed': '#cce5ff', 'on-primary-fixed': '#0f0069', 'surface-container-high': '#dce9ff', 'secondary-fixed-dim': '#ffb2b7', 'tertiary-fixed-dim': '#93ccff', 'outline': '#777587', 'surface-container-highest': '#d3e4fe', 'surface': '#f8f9ff', 'secondary-fixed': '#ffdadb', 'on-primary-container': '#dad7ff', 'outline-variant': '#c7c4d8', 'on-tertiary-container': '#bedfff', 'inverse-surface': '#213145', 'background': '#f8f9ff', 'on-background': '#0b1c30', 'primary-container': '#4f46e5', 'on-primary-fixed-variant': '#3323cc', 'on-secondary-fixed': '#40000d', 'surface-container-low': '#eff4ff', 'on-tertiary': '#ffffff', 'on-secondary-container': '#fffbff', 'tertiary-container': '#00659a', 'on-secondary-fixed-variant': '#92002a', 'on-tertiary-fixed': '#001d31', 'primary': '#3525cd', 'error': '#ba1a1a', 'inverse-primary': '#c3c0ff' }, borderRadius: { DEFAULT: '0.25rem', lg: '0.5rem', xl: '0.75rem', full: '9999px' }, spacing: { 'space-md': '1rem', 'space-lg': '1.5rem', 'gutter-mobile': '0.75rem', 'gutter': '1rem', 'space-xs': '0.25rem', 'margin-mobile': '1rem', 'space-xl': '2.25rem', 'margin': '1.5rem', 'space-sm': '0.5rem' }, fontFamily: { 'label-sm': ['Plus Jakarta Sans'], 'headline-xl': ['Plus Jakarta Sans'], 'body-md': ['Plus Jakarta Sans'], 'headline-md': ['Plus Jakarta Sans'], 'headline-sm': ['Plus Jakarta Sans'], 'label-md': ['Plus Jakarta Sans'], 'body-sm': ['Plus Jakarta Sans'], 'body-lg': ['Plus Jakarta Sans'], 'headline-lg': ['Plus Jakarta Sans'], 'headline-xl-mobile': ['Plus Jakarta Sans'], 'label-lg': ['Plus Jakarta Sans'] }, fontSize: { 'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.04em', fontWeight: '700' }], 'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.03em', fontWeight: '800' }], 'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }], 'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '700' }], 'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }], 'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }], 'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }], 'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '400' }], 'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '700' }], 'headline-xl-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '800' }], 'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '600' }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button class="w-11 h-11 flex items-center justify-center text-on-surface hover:text-primary rounded-full min-h-[44px] min-w-[44px]" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface">Publicar</h1></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface px-margin-mobile flex-1"><div class="flex flex-col w-full pb-8">
+<!-- Screen Header Narrative -->
+<div class="flex flex-col gap-1 mb-5">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Mendoza Conecta</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Crear Nueva Publicación</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Publicá tu servicio o necesidad comunitaria en Gran Mendoza.</p>
+</div>
+<!-- Primary Intent Switcher (Segmented Card) -->
+<div class="p-1 rounded-xl bg-surface-container-high flex items-center mb-6 shadow-sm">
+<button class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-surface-container-lowest text-primary shadow-sm transition-all duration-200" id="type-offer-btn" type="button">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">work</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Ofrezco un servicio</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-on-surface-variant transition-all duration-200" id="type-need-btn" type="button">
+<span class="material-symbols-outlined text-[19px]">search</span>
+<span class="font-label-lg text-label-lg font-medium">Necesito un servicio</span>
+</button>
+</div>
+<form class="flex flex-col gap-5" onsubmit="event.preventDefault();">
+<!-- Photo Uploader Section -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">photo_camera</span>
+          Fotos del servicio
+        </label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hasta 3 fotos</span>
+</div>
+<div class="grid grid-cols-3 gap-2.5">
+<!-- Preview 1 (Filled state for visual richness) -->
+<div class="relative aspect-square rounded-xl overflow-hidden shadow-sm group">
+<img class="w-full h-full object-cover" data-alt="Close-up of a professional photographer reviewing vibrant golden-hour vineyard photography shots on a digital camera screen in Luján de Cuyo, Mendoza, bathed in warm sunset hues with modern editing gear." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_crHVwCA7mEQUX-yGuOQ1HYubc7xbpXgTpIQlxRjLVnHdBHwbQK2jRPc6KhII1o1sLoXX8uEEaQpkg_wIDlMiTVcQILgcycEPUWQiXI1GczTdaWMYDdeUyFvjqjhJ6MMXtFlZdBnEYry-CHWzedqImRYHo-RCIhAjCL_IcxJo_5WODXqsruYPpPL0llGQ1escuHjVt1iGZ8je1hJt4mfm2OZAYuOHNO0ZYEt6iSpB"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 to-transparent"></div>
+<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-surface/90 text-on-surface font-label-sm text-[10px]">Portada</span>
+<button class="absolute top-1 right-1 w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<!-- Slot 2: Active Upload Area -->
+<label class="relative aspect-square rounded-xl bg-surface-container flex flex-col items-center justify-center gap-1 text-center p-2 cursor-pointer transition-colors active:bg-surface-container-highest">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add_a_photo</span>
+</div>
+<span class="font-label-sm text-[10px] text-on-surface-variant font-medium">Foto 2</span>
+<input accept="image/png, image/jpeg" class="hidden" type="file"/>
+</label>
+<!-- Slot 3: Empty Area -->
+<label class="relative aspect-square rounded-xl bg-surface-container-low flex flex-col items-center justify-center gap-1 text-center p-2 cursor-pointer opacity-70 active:opacity-100">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest text-outline text-[18px] flex items-center justify-center">
+<span class="material-symbols-outlined">add</span>
+</div>
+<span class="font-label-sm text-[10px] text-outline font-medium">Foto 3</span>
+<input accept="image/png, image/jpeg" class="hidden" type="file"/>
+</label>
+</div>
+<p class="font-body-sm text-[11px] text-outline">Formatos JPG o PNG. La primera imagen será la portada visible en la baraja de descubrimiento.</p>
+</div>
+<!-- Title Input -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="post-title">Título de la publicación</label>
+<div class="relative flex items-center">
+<input class="w-full h-12 px-3.5 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md shadow-sm outline-none focus:bg-surface-bright focus:shadow-md transition-all" id="post-title" placeholder="Ej: Fotografía y cobertura de eventos en bodegas" type="text"/>
+</div>
+</div>
+<!-- Category Selector Chips -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface">Categoría principal</label>
+<span class="font-label-sm text-label-sm text-primary">Elegí 1</span>
+</div>
+<div class="flex flex-wrap gap-2">
+<button class="category-chip px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">photo_camera</span>
+          Fotografía
+        </button>
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">local_shipping</span>
+          Fletes y Traslados
+        </button>
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">restaurant</span>
+          Gastronomía
+        </button>
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">home_repair_service</span>
+          Hogar y Arreglos
+        </button>
+<button class="category-chip px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">psychology</span>
+          Clases / Apoyo
+        </button>
+</div>
+<!-- Restricted 18+ Category with Warning Pill -->
+<div class="mt-1 p-3 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">lock</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Adultos (+18)</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+<div class="flex items-start gap-2 p-2 rounded-lg bg-error-container text-on-error-container">
+<span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">verified_user</span>
+<p class="font-body-sm text-[12px] leading-tight">
+            Categoría restringida exclusivamente para perfiles con DNI verificado en Mendoza y mayoría de edad comprobada.
+          </p>
+</div>
+</div>
+</div>
+<!-- Description Textarea -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface" for="post-desc">Descripción breve</label>
+<span class="font-label-sm text-label-sm text-outline" id="char-counter">0 / 300</span>
+</div>
+<textarea class="w-full p-3.5 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md shadow-sm outline-none focus:bg-surface-bright focus:shadow-md transition-all resize-none" id="post-desc" maxlength="300" placeholder="Detallá qué incluye el servicio, experiencia previa y disponibilidad de traslado en Gran Mendoza..." rows="3"></textarea>
+</div>
+<!-- Service Modality Switch -->
+<div class="flex flex-col gap-2">
+<label class="font-label-lg text-label-lg text-on-surface">Modalidad del trabajo</label>
+<div class="grid grid-cols-2 gap-2.5">
+<button class="modality-btn py-2.5 px-3 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">pin_drop</span>
+          Presencial (Mendoza)
+        </button>
+<button class="modality-btn py-2.5 px-3 rounded-xl bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">laptop_mac</span>
+          Remoto / Online
+        </button>
+</div>
+</div>
+<!-- Price & Custody Breakdown Card -->
+<div class="p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface font-semibold" for="post-price">Presupuesto ($ ARS)</label>
+<div class="flex gap-1.5">
+<button class="px-2 py-0.5 rounded-md bg-surface-container-high text-primary font-label-sm text-[11px] font-bold" type="button">Fijo</button>
+<button class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-[11px]" type="button">Por hora</button>
+</div>
+</div>
+<div class="relative flex items-center">
+<span class="absolute left-3.5 font-headline-md text-headline-md text-primary font-extrabold">$</span>
+<input class="w-full h-13 pl-8 pr-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-headline-md text-headline-md font-bold outline-none focus:bg-surface-bright shadow-inner" id="post-price" type="number" value="35000"/>
+</div>
+<!-- Mendoza Escrow / Safety Calculation Box -->
+<div class="p-2.5 rounded-xl bg-surface-container-high flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-tertiary text-[16px]">shield_person</span>
+            Retención de custodia segura
+          </span>
+<span class="font-semibold text-tertiary">20%</span>
+</div>
+<div class="flex items-center justify-between font-label-lg text-label-lg">
+<span class="text-on-surface font-bold">Recibís neto garantizado:</span>
+<span class="text-primary font-extrabold" id="payout-amount">$ 28.000 ARS</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant leading-tight">
+          El cliente abona por adelantado. Los fondos quedan protegidos por DeUna Escrow y se liberan de común acuerdo al finalizar.
+        </p>
+</div>
+</div>
+<!-- Location Field with Hyperlocal Mendoza Context -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">location_on</span>
+        Ubicación de referencia
+      </label>
+<div class="relative flex items-center">
+<input class="w-full h-12 pl-3.5 pr-24 rounded-xl bg-surface-container-lowest text-on-surface font-body-md shadow-sm outline-none" type="text" value="Godoy Cruz, Mendoza"/>
+<span class="absolute right-3 px-2 py-1 rounded bg-surface-container-high text-primary font-label-sm text-[11px] font-semibold">Radio 10 km</span>
+</div>
+<p class="font-body-sm text-[11px] text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">info</span>
+        Por seguridad comunitaria, tu dirección exacta solo se comparte al cerrar el trato ("De Una").
+      </p>
+</div>
+<!-- Availability & Timing Grid -->
+<div class="grid grid-cols-2 gap-3">
+<!-- Shifts -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface">Disponibilidad</label>
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm shadow-sm outline-none appearance-none">
+<option>Lun a Vie - Tardes</option>
+<option>Fines de semana</option>
+<option>Horario comercial</option>
+<option>Inmediata / A coordinar</option>
+</select>
+</div>
+<!-- Duration -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface">Duración aprox.</label>
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm shadow-sm outline-none appearance-none">
+<option>1 a 2 horas</option>
+<option>Media jornada (4h)</option>
+<option>Jornada completa</option>
+<option>Por proyecto</option>
+</select>
+</div>
+</div>
+<!-- Admin Prior Review Badge Notice -->
+<div class="p-3.5 rounded-2xl bg-surface-container-high flex items-start gap-3 shadow-sm mt-1">
+<div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-on-primary text-[20px]">policy</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Revisión previa de seguridad</span>
+<p class="font-body-sm text-[12px] text-on-surface-variant leading-relaxed">
+          Las publicaciones pasan por revisión previa por el <strong class="text-on-surface">Administrador único</strong> en un plazo máximo de <strong>24 horas</strong> antes de ser visibles en el radar de Explorar.
+        </p>
+</div>
+</div>
+<!-- CTA & Draft Buttons -->
+<div class="flex flex-col gap-2.5 mt-2">
+<button class="w-full h-13 py-3 px-4 rounded-xl bg-primary text-on-primary font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-lg shadow-primary/25 active:scale-[0.98] transition-all" type="submit">
+<span>Enviar a revisión</span>
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+</button>
+<button class="w-full py-2.5 text-center font-label-lg text-label-lg text-on-surface-variant hover:text-primary transition-colors" type="button">
+        Guardar como borrador
+      </button>
+</div>
+</form>
+</div>
+<script>
+  // Dynamic Net Payout Computation
+  const priceInput = document.getElementById('post-price');
+  const payoutDisplay = document.getElementById('payout-amount');
+
+  if (priceInput && payoutDisplay) {
+    priceInput.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value) || 0;
+      const net = Math.round(val * 0.80);
+      payoutDisplay.textContent = `$ ${net.toLocaleString('es-AR')} ARS`;
+    });
+  }
+
+  // Character Count Indicator
+  const descTextarea = document.getElementById('post-desc');
+  const charCounter = document.getElementById('char-counter');
+  if (descTextarea && charCounter) {
+    descTextarea.addEventListener('input', (e) => {
+      charCounter.textContent = `${e.target.value.length} / 300`;
+    });
+  }
+
+  // Toggle Intent Pill
+  const offerBtn = document.getElementById('type-offer-btn');
+  const needBtn = document.getElementById('type-need-btn');
+  if (offerBtn && needBtn) {
+    offerBtn.addEventListener('click', () => {
+      offerBtn.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-surface-container-lowest text-primary shadow-sm transition-all duration-200';
+      offerBtn.querySelector('span:first-child').style.fontVariationSettings = "'FILL' 1";
+      needBtn.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-on-surface-variant transition-all duration-200';
+    });
+
+    needBtn.addEventListener('click', () => {
+      needBtn.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-surface-container-lowest text-primary shadow-sm transition-all duration-200';
+      offerBtn.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-on-surface-variant transition-all duration-200';
+      offerBtn.querySelector('span:first-child').style.fontVariationSettings = "'FILL' 0";
+    });
+  }
+
+  // Category Chip Multi-select Simulation
+  const chips = document.querySelectorAll('.category-chip');
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => {
+        c.className = 'category-chip px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-sm flex items-center gap-1.5';
+      });
+      chip.className = 'category-chip px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm flex items-center gap-1.5';
+    });
+  });
+
+  // Modality Single-choice
+  const modalityBtns = document.querySelectorAll('.modality-btn');
+  modalityBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modalityBtns.forEach(b => {
+        b.className = 'modality-btn py-2.5 px-3 rounded-xl bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm transition-all';
+      });
+      btn.className = 'modality-btn py-2.5 px-3 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm transition-all';
+    });
+  });
+</script></main></body></html>

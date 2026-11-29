@@ -1,0 +1,34 @@
+<!--
+  Bloque D · Mateo · Contratación
+  Pegar este template dentro de #bloqueD_contratacion-root en Prototype/index.html.
+  Todos los IDs empiezan con bloqueD_. El JS correspondiente es bloqueD.js.
+  No incluye <head>, <header> ni <nav>: esos ya están en el shell compartido.
+-->
+<template id="bloqueD_template">
+  <section class="bloqueD_root flex flex-col gap-3" aria-label="Contratación DeUnaAPP">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-secondary">Bloque D · Mateo</p>
+        <h2 class="text-lg font-bold mt-1">Contratación</h2>
+      </div>
+      <button type="button" data-bloque-d-action="volver"
+        class="h-8 px-3 rounded-full bg-surface-container text-on-surface text-xs font-semibold flex items-center gap-1 active:scale-95 transition-transform">
+        <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+        <span>Ofertas</span>
+      </button>
+    </div>
+
+    <div class="flex gap-1 rounded-xl bg-surface-container p-1" role="tablist" aria-label="Pasos de la contratación">
+      <button type="button" id="bloqueD_tabPago" data-bloque-d-action="tab" data-bloque-d-tab="pago"
+        class="flex-1 h-8 rounded-lg text-xs font-bold">Pago</button>
+      <button type="button" id="bloqueD_tabComprobante" data-bloque-d-action="tab" data-bloque-d-tab="comprobante"
+        class="flex-1 h-8 rounded-lg text-xs font-bold">Comprobante</button>
+      <button type="button" id="bloqueD_tabChat" data-bloque-d-action="tab" data-bloque-d-tab="chat"
+        class="flex-1 h-8 rounded-lg text-xs font-bold">Chat</button>
+      <button type="button" id="bloqueD_tabCierre" data-bloque-d-action="tab" data-bloque-d-tab="cierre"
+        class="flex-1 h-8 rounded-lg text-xs font-bold">Cierre</button>
+    </div>
+
+    <div id="bloqueD_panel" class="flex flex-col gap-3"></div>
+  </section>
+</template>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DeUnaAPP - Pedí, conectá y acordá</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    /* Sistema visual exportado de Stitch (Prototype/screens/DESIGN.md) */
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-background": "#0b1c30",
+            "on-secondary-fixed-variant": "#92002a",
+            "secondary-fixed-dim": "#ffb2b7",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-bright": "#f8f9ff",
+            "error": "#ba1a1a",
+            "on-surface-variant": "#464555",
+            "secondary-fixed": "#ffdadb",
+            "surface-container-highest": "#d3e4fe",
+            "on-secondary-container": "#fffbff",
+            "on-error-container": "#93000a",
+            "outline-variant": "#c7c4d8",
+            "surface-container-high": "#dce9ff",
+            "inverse-primary": "#c3c0ff",
+            "secondary-container": "#dc2c4f",
+            "surface-container": "#e5eeff",
+            "surface": "#f8f9ff",
+            "surface-variant": "#d3e4fe",
+            "on-tertiary-container": "#bedfff",
+            "tertiary-fixed": "#cce5ff",
+            "secondary": "#b90538",
+            "surface-container-low": "#eff4ff",
+            "primary": "#3525cd",
+            "primary-container": "#4f46e5",
+            "on-surface": "#0b1c30",
+            "primary-fixed-dim": "#c3c0ff",
+            "inverse-surface": "#213145",
+            "surface-tint": "#4d44e3",
+            "tertiary-container": "#00659a",
+            "tertiary-fixed-dim": "#93ccff",
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-fixed-variant": "#004b73",
+            "on-primary-fixed": "#0f0069",
+            "on-secondary-fixed": "#40000d",
+            "on-primary-fixed-variant": "#3323cc",
+            "error-container": "#ffdad6",
+            "primary-fixed": "#e2dfff",
+            "on-error": "#ffffff",
+            "background": "#f8f9ff",
+            "outline": "#777587",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#001d31",
+            "on-primary-container": "#dad7ff",
+            "on-secondary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "tertiary": "#004c76"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
+    body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+    ::-webkit-scrollbar { display: none; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+  </style>
+  <!-- =========================================================================
+       ESTILOS PROPIOS POR BLOQUE (si algún bloque necesita CSS extra, usar prefijo)
+       - /* bloqueA_... */ (Arianly)
+       - /* bloqueB_... */ (Lisandro)
+       - /* bloqueC_... */ (Lisandro)
+       - /* bloqueD_... */ (Mateo)
+       - /* bloqueE_... */ (William)
+       ========================================================================= -->
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================================
+       BARRA SUPERIOR GLOBAL (Shell compartido — NO modificar IDs)
+       Incluye: Marca, ubicación, botón Demo y selector de usuario/rol
+       ========================================================================= -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/40">
+    <div class="max-w-md mx-auto px-4 py-2.5 flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm">
+            <span class="material-symbols-outlined text-[20px]">bolt</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-base font-bold text-on-surface leading-none">DeUnaAPP</span>
+            <span id="header-location" class="text-[11px] font-semibold text-on-surface-variant flex items-center gap-0.5 mt-0.5">
+              <span class="material-symbols-outlined text-[13px] text-secondary">location_on</span>
+              Mendoza · 10 km
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleDemoModal(true)" class="h-8 px-3 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold flex items-center gap-1 active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[15px]">electric_bolt</span>
+            <span>Demo</span>
+          </button>
+          <span id="header-user-badge" class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-[11px] font-bold">
+            Verificada
+          </span>
+        </div>
+      </div>
+
+      <!-- Selector rápido de rol/usuario para probar ambos lados de cada flujo -->
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-2.5 text-[16px] text-primary pointer-events-none">badge</span>
+        <select id="role-selector" aria-label="Seleccionar rol para demo" onchange="switchRole(this.value)"
+          class="w-full h-8 pl-8 pr-7 rounded-lg bg-surface-container-low text-on-surface text-xs font-semibold appearance-none focus:outline-none focus:ring-1 focus:ring-primary">
+          <option value="solicitante">Rol: Solicitante (Lucía · Verificada)</option>
+          <option value="oferente">Rol: Oferente (Tomás · Verificado)</option>
+          <option value="administrador">Rol: Administrador único</option>
+          <option value="cuenta_nueva">Rol: Cuenta nueva (Sin verificar)</option>
+        </select>
+        <span class="material-symbols-outlined absolute right-2 text-[16px] text-on-surface-variant pointer-events-none">expand_more</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MODAL DEMO (Simulación de tiempos 72h / 48h y reinicio de datos)
+       ========================================================================= -->
+  <div id="demo-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center p-4 bg-on-background/40 backdrop-blur-sm" onclick="if(event.target === this) toggleDemoModal(false)">
+    <div class="w-full max-w-sm rounded-2xl bg-surface-container-lowest p-4 shadow-xl flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1.5 text-primary font-bold text-base">
+          <span class="material-symbols-outlined text-[20px]">settings_timelapse</span>
+          <span>Panel Demo (sin servidor)</span>
+        </div>
+        <button type="button" onclick="toggleDemoModal(false)" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <p class="text-xs text-on-surface-variant">Simulá el paso del tiempo o reiniciá los datos de ejemplo guardados en el navegador.</p>
+      <div class="flex flex-col gap-2">
+        <button type="button" onclick="advanceHours(72)" class="h-10 px-3 rounded-lg bg-surface-container text-on-surface text-xs font-semibold flex items-center justify-between hover:bg-surface-container-high">
+          <span>Avanzar +72 h (vencer ofertas sin respuesta)</span>
+          <span class="material-symbols-outlined text-[18px] text-secondary">hourglass_bottom</span>
+        </button>
+        <button type="button" onclick="advanceHours(48)" class="h-10 px-3 rounded-lg bg-surface-container text-on-surface text-xs font-semibold flex items-center justify-between hover:bg-surface-container-high">
+          <span>Avanzar +48 h (liberar pagos sin reclamo)</span>
+          <span class="material-symbols-outlined text-[18px] text-tertiary-container">verified_user</span>
+        </button>
+        <button type="button" onclick="resetDemoData()" class="h-10 px-3 rounded-lg bg-error-container text-on-error-container text-xs font-semibold flex items-center justify-between hover:opacity-90">
+          <span>Reiniciar datos de ejemplo</span>
+          <span class="material-symbols-outlined text-[18px]">restart_alt</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de feedback rápido -->
+  <div id="app-toast" class="hidden fixed top-28 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-on-background text-surface-bright text-xs font-semibold shadow-lg"></div>
+
+  <!-- =========================================================================
+       CONTENEDOR PRINCIPAL DE VISTAS (max-w-md centrado en desktop, full en mobile)
+       ========================================================================= -->
+  <main class="flex-1 w-full max-w-md mx-auto pt-28 pb-24 px-4">
+
+    <!-- ***********************************************************************
+         VISTA 1: EXPLORAR (Mazo de tarjetas, filtros y estado vacío)
+         Responsable: LISANDRO — BLOQUE C
+         Pantallas Stitch de referencia:
+         - Prototype/screens/bloque-c-exploracion-ofertas/01-explorar-mazo/code.html
+         - Prototype/screens/bloque-c-exploracion-ofertas/02-explorar-estado-vacio/code.html
+         - Prototype/screens/bloque-c-exploracion-ofertas/03-mandar-oferta/code.html
+         Requerimientos: RF-12, RF-13, RF-14, RF-15, RF-17, RF-18, RF-33, RF-34, RF-47
+         Prefijo sugerido: bloqueC_
+         *********************************************************************** -->
+    <section id="view-explorar" class="view-section active py-3">
+      <div id="bloqueC_explorar-root" class="rounded-2xl bg-surface-container-lowest p-4 border border-outline-variant/40">
+        <p class="text-xs font-bold uppercase tracking-wider text-primary">Bloque C · Lisandro</p>
+        <h2 class="text-lg font-bold mt-1">Explorar servicios (Mazo + Filtros + Mandar oferta)</h2>
+        <p class="text-xs text-on-surface-variant mt-1">
+          Pegar aquí el contenido principal de <code>bloque-c-exploracion-ofertas/01-explorar-mazo</code>,
+          <code>02-explorar-estado-vacio</code> y el modal <code>03-mandar-oferta</code>, conectado a <code>DEUNA_STATE.publicaciones</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ***********************************************************************
+         VISTA 2: PUBLICAR (Nueva publicación y Mis publicaciones)
+         Responsable: LISANDRO — BLOQUE B
+         Pantallas Stitch de referencia:
+         - Prototype/screens/bloque-b-publicaciones/01-nueva-publicacion/code.html
+         - Prototype/screens/bloque-b-publicaciones/02-mis-publicaciones/code.html
+         Requerimientos: RF-07, RF-08, RF-09, RF-10, RF-11, RF-22, RF-46, RN-07, RN-17
+         Prefijo sugerido: bloqueB_
+         *********************************************************************** -->
+    <section id="view-publicar" class="view-section py-3">
+      <div id="bloqueB_publicaciones-root" class="rounded-2xl bg-surface-container-lowest p-4 border border-outline-variant/40">
+        <p class="text-xs font-bold uppercase tracking-wider text-primary">Bloque B · Lisandro</p>
+        <h2 class="text-lg font-bold mt-1">Publicaciones (Nueva publicación + Mis publicaciones)</h2>
+        <p class="text-xs text-on-surface-variant mt-1">
+          Pegar aquí el contenido de <code>bloque-b-publicaciones/01-nueva-publicacion</code> y
+          <code>02-mis-publicaciones</code>. Recordar incluir "Duración estimada", categoría restringida "Adultos (+18)" y cancelación de ofertas pendientes al editar/pausar.
+        </p>
+      </div>
+    </section>
+
+    <!-- ***********************************************************************
+         VISTA 3: OFERTAS Y CONTRATACIÓN (Bandejas + Pago + Chat + Cierre/Reembolso)
+         Responsables:
+         - LISANDRO (BLOQUE C): Bandeja de ofertas recibidas y enviadas
+           Ref: Prototype/screens/bloque-c-exploracion-ofertas/04-bandeja-ofertas/code.html
+         - MATEO (BLOQUE D): Pasarela de pago 80/20, Comprobante, Chat, Ubicación y Cierre/Reembolso
+           Ref: Prototype/screens/bloque-d-contratacion/01-pasarela-pago-simulado/code.html
+                Prototype/screens/bloque-d-contratacion/02-comprobante-digital/code.html
+                Prototype/screens/bloque-d-contratacion/03-chat-y-encuentro/code.html
+                Prototype/screens/bloque-d-contratacion/04-cierre-y-reembolso/code.html
+         Requerimientos: RF-18 a RF-32, RF-35, RF-36, RN-08 a RN-13, RN-21, RN-24
+         Prefijos sugeridos: bloqueC_ (bandejas) / bloqueD_ (contratación)
+         *********************************************************************** -->
+    <section id="view-ofertas" class="view-section py-3 flex flex-col gap-4">
+      <div id="bloqueC_bandejas-root" class="rounded-2xl bg-surface-container-lowest p-4 border border-outline-variant/40">
+        <p class="text-xs font-bold uppercase tracking-wider text-primary">Bloque C · Lisandro</p>
+        <h2 class="text-lg font-bold mt-1">Bandeja de Ofertas (Recibidas y Enviadas)</h2>
+        <p class="text-xs text-on-surface-variant mt-1">
+          Pegar aquí <code>bloque-c-exploracion-ofertas/04-bandeja-ofertas</code>. Al aceptar una oferta, abrir el flujo del Bloque D (pago retenido antes del chat).
+        </p>
+      </div>
+
+      <div id="bloqueD_contratacion-root" class="rounded-2xl bg-surface-container-lowest p-4 border border-outline-variant/40">
+        <p class="text-xs font-bold uppercase tracking-wider text-secondary">Bloque D · Mateo</p>
+        <h2 class="text-lg font-bold mt-1">Contratación (Pago 80/20, Comprobante, Chat y Reembolso)</h2>
+        <p class="text-xs text-on-surface-variant mt-1">
+          Pegar aquí las vistas de <code>bloque-d-contratacion/01</code> a <code>04</code>: pasarela simulada, comprobante digital, chat con respuestas automáticas + ubicación en tiempo real, doble confirmación y solicitud de reembolso.
+        </p>
+      </div>
+    </section>
+
+    <!-- ***********************************************************************
+         VISTA 4: NOTIFICACIONES Y SEGURIDAD (Centro de notificaciones + Reporte/Bloqueo)
+         Responsable: WILLIAM (o quien cubra Bloque E) — BLOQUE E
+         Pantallas Stitch de referencia:
+         - Prototype/screens/bloque-e-seguridad-admin/01-notificaciones/code.html
+         - Prototype/screens/bloque-e-seguridad-admin/02-reportar-y-bloquear/code.html
+         Requerimientos: RF-16, RF-37, RN-18, RN-23
+         Prefijo sugerido: bloqueE_
+         *********************************************************************** -->
+    <section id="view-notificaciones" class="view-section py-3">
+      <div id="bloqueE_notificaciones-root" class="rounded-2xl bg-surface-container-lowest p-4 border border-outline-variant/40">
+        <p class="text-xs font-bold uppercase tracking-wider text-tertiary-container">Bloque E · Seguridad y Notificaciones</p>
+        <h2 class="text-lg font-bold mt-1">Centro de Notificaciones + Modal Reportar/Bloquear</h2>
+        <p class="text-xs text-on-surface-variant mt-1">
+          Pegar aquí <code>bloque-e-seguridad-admin/01-notificaciones</code> y el modal reutilizable de <code>02-reportar-y-bloquear</code> (invocable desde tarjetas, perfil o chat).
+        </p>
+      </div>
+    </section>
+
+    <!-- ***********************************************************************
+         VISTA 5: PERFIL / ADMINISTRADOR
+         Contiene dos sub-bloques según el rol seleccionado arriba:
+         - BLOQUE A (ARIANLY): Registro/Login, Carga de DNI, Perfil único y Medio de cobro
+           Ref: Prototype/screens/bloque-a-cuenta/01 a 04
+           Requerimientos: RF-01 a RF-06, RF-30, RF-44, RF-45, RNF-04, RNF-15
+         - BLOQUE E (WILLIAM / ADMIN) + Cola Publicaciones (BLOQUE B):
+           Ref: Prototype/screens/bloque-e-seguridad-admin/03-admin-dni a 07-admin-historial
+           Requerimientos: RF-08, RF-31, RF-32, RF-38 a RF-43, RN-10, RN-18, RN-19, RNF-02, RNF-03, RNF-14
+         Prefijos sugeridos: bloqueA_ / bloqueE_
+         *********************************************************************** -->
+    <section id="view-perfil-admin" class="view-section py-3 flex flex-col gap-4">
+      <div id="bloqueA_cuenta-root" class="rounded-2xl bg-surface-container-lowest p-4 border border-outline-variant/40">
+        <p class="text-xs font-bold uppercase tracking-wider text-primary">Bloque A · Arianly</p>
+        <h2 class="text-lg font-bold mt-1">Cuenta, DNI, Perfil único y Medio de cobro</h2>
+        <p class="text-xs text-on-surface-variant mt-1">
+          Pegar aquí <code>bloque-a-cuenta/01-registro-y-login</code>, <code>02-carga-dni-y-estado</code>,
+          <code>03-perfil-unico</code> y <code>04-medio-de-cobro</code>.
+        </p>
+      </div>
+
+      <div id="bloqueE_admin-root" class="rounded-2xl bg-surface-container-lowest p-4 border border-outline-variant/40">
+        <p class="text-xs font-bold uppercase tracking-wider text-tertiary-container">Bloque E · Panel de Administración (+ Bloque B cola publicaciones)</p>
+        <h2 class="text-lg font-bold mt-1">Admin único (DNI | Publicaciones | Reportes 3+ | Reclamos | Historial)</h2>
+        <p class="text-xs text-on-surface-variant mt-1">
+          Mostrar cuando el rol seleccionado sea <code>administrador</code>. Pegar aquí las 5 pestañas de
+          <code>bloque-e-seguridad-admin/03</code> a <code>07</code>, registrando cada acción en <code>DEUNA_STATE.historialAdmin</code>.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       BARRA DE NAVEGACIÓN INFERIOR FIJA (5 pestañas — NO modificar IDs)
+       ========================================================================= -->
+  <nav class="fixed bottom-0 inset-x-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/40">
+    <div class="max-w-md mx-auto h-16 px-2 grid grid-cols-5 items-center">
+      <button type="button" data-nav="explorar" onclick="navigateTo('explorar')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-primary font-bold">
+        <span class="material-symbols-outlined text-[22px]">style</span>
+        <span class="text-[11px]">Explorar</span>
+      </button>
+      <button type="button" data-nav="publicar" onclick="navigateTo('publicar')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-on-surface-variant font-medium">
+        <span class="material-symbols-outlined text-[22px]">add_circle</span>
+        <span class="text-[11px]">Publicar</span>
+      </button>
+      <button type="button" data-nav="ofertas" onclick="navigateTo('ofertas')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-on-surface-variant font-medium">
+        <span class="material-symbols-outlined text-[22px]">handshake</span>
+        <span class="text-[11px]">Ofertas</span>
+      </button>
+      <button type="button" data-nav="notificaciones" onclick="navigateTo('notificaciones')" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 text-on-surface-variant font-medium">
+        <span class="material-symbols-outlined text-[22px]">notifications</span>
+        <span id="nav-notif-badge" class="absolute top-1 right-4 min-w-[16px] h-4 px-1 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">2</span>
+        <span class="text-[11px]">Avisos</span>
+      </button>
+      <button type="button" data-nav="perfil-admin" onclick="navigateTo('perfil-admin')" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-on-surface-variant font-medium">
+        <span class="material-symbols-outlined text-[22px]">person</span>
+        <span id="nav-perfil-label" class="text-[11px]">Perfil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       BASE TÉCNICA COMPARTIDA (Objeto JS + localStorage + Helpers globales)
+       Regla del Plan v3.1: todos los bloques leen y escriben en DEUNA_STATE
+       y llaman a saveState() tras cada cambio.
+       ========================================================================= -->
+  <script>
+    const STORAGE_KEY = "deunaapp_prototype_state_v1";
+
+    /* Datos iniciales de ejemplo (Mendoza, ARS, tono del cliente) */
+    const DEFAULT_STATE = {
+      currentRole: "solicitante", // "solicitante" | "oferente" | "administrador" | "cuenta_nueva"
+      currentView: "explorar",
+      usuarios: {
+        solicitante: { id: "u1", nombre: "Lucía Morales", estado: "verificada", mayor18: true, completados: 6, medioCobro: "lucia.mza.mp" },
+        oferente: { id: "u2", nombre: "Tomás Vega", estado: "verificada", mayor18: true, completados: 14, medioCobro: "0000003100012345678901" },
+        administrador: { id: "admin", nombre: "Admin DeUna", estado: "verificada", mayor18: true, completados: 0, medioCobro: "" },
+        cuenta_nueva: { id: "u3", nombre: "Camila Ruiz", estado: "pendiente", mayor18: true, completados: 0, medioCobro: "" }
+      },
+      publicaciones: [
+        {
+          id: "pub1",
+          autorId: "u2",
+          tipo: "ofrecido",
+          titulo: "Acompañante para ir al cine",
+          descripcion: "Te acompaño a ver cualquier estreno en Palmares o Mendoza Plaza Shopping, charla post peli incluida.",
+          precio: 12000,
+          categoria: "Compañía",
+          adultos: false,
+          modalidad: "presencial",
+          ubicacion: "Godoy Cruz, Mendoza",
+          distanciaKm: 2.4,
+          disponibilidad: "Viernes y sábados 19 a 23 h",
+          duracionHoras: 3,
+          estado: "publicada"
+        },
+        {
+          id: "pub2",
+          autorId: "u2",
+          tipo: "ofrecido",
+          titulo: "Probador de comidas raras",
+          descripcion: "Pruebo combinaciones bizarras, picantes extremos o recetas experimentales frente a cámara.",
+          precio: 18000,
+          categoria: "Comidas y Retos",
+          adultos: false,
+          modalidad: "presencial",
+          ubicacion: "Guaymallén, Mendoza",
+          distanciaKm: 4.8,
+          disponibilidad: "Tardes a coordinar",
+          duracionHoras: 2,
+          estado: "publicada"
+        },
+        {
+          id: "pub3",
+          autorId: "u1",
+          tipo: "solicitado",
+          titulo: "Organizador de fiestas sorpresa",
+          descripcion: "Necesito alguien creativo para armar una sorpresa temática en Ciudad para 15 personas.",
+          precio: 45000,
+          categoria: "Fiestas y Eventos",
+          adultos: false,
+          modalidad: "presencial",
+          ubicacion: "Ciudad de Mendoza",
+          distanciaKm: 1.5,
+          disponibilidad: "Sábado 21 h",
+          duracionHoras: 4,
+          estado: "en_revision"
+        }
+      ],
+      ofertas: [
+        { id: "of1", pubId: "pub1", deUsuarioId: "u1", monto: 12000, mensaje: "¿Vamos este viernes al estreno?", fechaTentativa: "2026-12-04 20:00", horasRestantes: 72, estado: "pendiente" }
+      ],
+      contrataciones: [],
+      notificaciones: [
+        { id: "n1", tipo: "oferta", titulo: "Nueva oferta recibida", detalle: "Lucía ofertó $ 12.000 por Acompañante para ir al cine", leida: false, hora: "Hace 10 min" },
+        { id: "n2", tipo: "verificacion", titulo: "Cuenta verificada", detalle: "Tu DNI fue aprobado y las fotos se eliminaron", leida: false, hora: "Hace 2 h" }
+      ],
+      reportes: [],
+      bloqueos: [],
+      reclamos: [],
+      historialAdmin: [
+        { id: "h1", accion: "Aprobación DNI", objetivo: "Lucía Morales", motivo: "Documento legible y mayor de 18 años", fecha: "28/11/2026 18:10" }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return JSON.parse(raw);
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let DEUNA_STATE = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEUNA_STATE));
+      updateShellUI();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("app-toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function toggleDemoModal(show) {
+      document.getElementById("demo-modal").classList.toggle("hidden", !show);
+    }
+
+    function navigateTo(viewId) {
+      DEUNA_STATE.currentView = viewId;
+      document.querySelectorAll(".view-section").forEach((s) => {
+        s.classList.toggle("active", s.id === "view-" + viewId);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const isActive = btn.dataset.nav === viewId;
+        btn.classList.toggle("text-primary", isActive);
+        btn.classList.toggle("font-bold", isActive);
+        btn.classList.toggle("text-on-surface-variant", !isActive);
+        btn.classList.toggle("font-medium", !isActive);
+      });
+      saveState();
+      renderAllBlocks();
+    }
+
+    function switchRole(role) {
+      DEUNA_STATE.currentRole = role;
+      saveState();
+      renderAllBlocks();
+      showToast("Rol cambiado a: " + role);
+    }
+
+    function advanceHours(hours) {
+      if (hours === 72) {
+        DEUNA_STATE.ofertas.forEach((o) => {
+          if (o.estado === "pendiente") o.estado = "vencida";
+        });
+        showToast("Simulado +72 h: ofertas pendientes vencidas");
+      } else if (hours === 48) {
+        DEUNA_STATE.contrataciones.forEach((c) => {
+          if (c.estadoPago === "retenido" && !c.conReclamo) {
+            c.estadoPago = "liberado";
+            c.estadoServicio = "completado";
+          }
+        });
+        showToast("Simulado +48 h: pagos sin reclamo liberados");
+      }
+      toggleDemoModal(false);
+      saveState();
+      renderAllBlocks();
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      DEUNA_STATE = structuredClone(DEFAULT_STATE);
+      toggleDemoModal(false);
+      navigateTo("explorar");
+      showToast("Datos de ejemplo reiniciados");
+    }
+
+    function updateShellUI() {
+      const sel = document.getElementById("role-selector");
+      if (sel) sel.value = DEUNA_STATE.currentRole;
+
+      const user = DEUNA_STATE.usuarios[DEUNA_STATE.currentRole];
+      const badge = document.getElementById("header-user-badge");
+      if (badge && user) {
+        badge.textContent = DEUNA_STATE.currentRole === "administrador" ? "Admin" : user.estado;
+      }
+
+      const unread = DEUNA_STATE.notificaciones.filter((n) => !n.leida).length;
+      const navBadge = document.getElementById("nav-notif-badge");
+      if (navBadge) {
+        navBadge.textContent = unread;
+        navBadge.classList.toggle("hidden", unread === 0);
+      }
+
+      const perfilLabel = document.getElementById("nav-perfil-label");
+      if (perfilLabel) {
+        perfilLabel.textContent = DEUNA_STATE.currentRole === "administrador" ? "Admin" : "Perfil";
+      }
+
+      const adminBox = document.getElementById("bloqueE_admin-root");
+      if (adminBox) {
+        adminBox.classList.toggle("hidden", DEUNA_STATE.currentRole !== "administrador");
+      }
+    }
+
+    /* =========================================================================
+       PUNTOS DE ENTRADA POR BLOQUE
+       Cada integrante reemplaza/completa su función bloqueX_render()
+       ========================================================================= */
+    function bloqueA_render() {
+      // TODO (Arianly): renderizar registro/login, DNI, perfil y medio de cobro en #bloqueA_cuenta-root
+    }
+
+    function bloqueB_render() {
+      // TODO (Lisandro): renderizar nueva publicación y mis publicaciones en #bloqueB_publicaciones-root
+    }
+
+    function bloqueC_render() {
+      // TODO (Lisandro): renderizar mazo, filtros, estado vacío y bandejas de ofertas en #bloqueC_explorar-root y #bloqueC_bandejas-root
+    }
+
+    function bloqueD_render() {
+      // TODO (Mateo): renderizar pasarela 80/20, comprobante, chat simulado, ubicación y cierre/reembolso en #bloqueD_contratacion-root
+    }
+
+    function bloqueE_render() {
+      // TODO (William / Admin): renderizar notificaciones en #bloqueE_notificaciones-root y paneles admin en #bloqueE_admin-root
+    }
+
+    function renderAllBlocks() {
+      bloqueA_render();
+      bloqueB_render();
+      bloqueC_render();
+      bloqueD_render();
+      bloqueE_render();
+    }
+
+    // Inicialización al abrir el HTML
+    updateShellUI();
+    navigateTo(DEUNA_STATE.currentView || "explorar");
+  </script>
+</body>
+</html>

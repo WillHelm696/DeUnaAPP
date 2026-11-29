@@ -1,0 +1,161 @@
+classDiagram
+direction TB
+
+%% ===== OBSERVER: notificaciones (RF-37) y auditoria (RNF-14) =====
+class Observador {
+  <<interface>>
+  +actualizar(evento) void
+}
+class GestorEventos {
+  -Map observadores
+  +suscribir(tipo, observador) void
+  +emitir(evento) void
+}
+class NotificadorEnApp {
+  +actualizar(evento) void
+}
+class RegistroAuditoria {
+  +actualizar(evento) void
+}
+class Notificacion {
+  +String tipo
+  +String titulo
+  +boolean leida
+}
+class OfertaServicio {
+  -GestorEventos eventos
+  -OfertaRepositorio repo
+  +enviar(pubId, usuarioId, monto) Oferta
+  +aceptar(ofertaId) Contratacion
+}
+Observador <|.. NotificadorEnApp
+Observador <|.. RegistroAuditoria
+GestorEventos o-- Observador : notifica a
+NotificadorEnApp ..> Notificacion : crea
+OfertaServicio ..> GestorEventos : emite OFERTA_ENVIADA
+
+%% ===== DECORATOR: comision del 20 por ciento (RF-25) =====
+class Cobro {
+  <<interface>>
+  +monto() double
+  +detalle() String
+}
+class CobroBase {
+  -double montoAcordado
+  +monto() double
+  +detalle() String
+}
+class ComisionPlataforma {
+  -Cobro envuelto
+  -double tasa = 0.20
+  +monto() double
+  +comision() double
+  +montoOferente() double
+  +detalle() String
+}
+class LimiteDeMonto {
+  -Cobro envuelto
+  +monto() double
+}
+Cobro <|.. CobroBase
+Cobro <|.. ComisionPlataforma
+Cobro <|.. LimiteDeMonto
+ComisionPlataforma o-- Cobro : envuelve
+LimiteDeMonto o-- Cobro : envuelve
+
+%% ===== DEPENDENCY INJECTION: pasarela de pago (RF-26) =====
+class PasarelaPago {
+  <<interface>>
+  +cobrar(monto) String
+  +liberar(operacion) void
+  +reembolsar(operacion, monto) void
+}
+class PasarelaSimulada {
+  +cobrar(monto) String
+  +liberar(operacion) void
+  +reembolsar(operacion, monto) void
+}
+class PasarelaMercadoPago {
+  +cobrar(monto) String
+  +liberar(operacion) void
+  +reembolsar(operacion, monto) void
+}
+class PagoServicio {
+  -PasarelaPago pasarela
+  +PagoServicio(pasarela)
+  +retener(contratacion) void
+  +liberar(contratacion) void
+}
+PasarelaPago <|.. PasarelaSimulada
+PasarelaPago <|.. PasarelaMercadoPago
+PagoServicio --> PasarelaPago : se inyecta por constructor
+PagoServicio ..> Cobro : calcula el reparto con
+
+%% ===== MVC en el backend (Node y Express) =====
+class OfertaController {
+  <<Controller>>
+  -OfertaServicio servicio
+  +postOferta(req, res) void
+  +putAceptar(req, res) void
+}
+class OfertaRepositorio {
+  <<interface>>
+  +guardar(oferta) void
+  +buscarPorPublicacion(pubId) List
+}
+class OfertaRepositorioPostgres {
+  +guardar(oferta) void
+  +buscarPorPublicacion(pubId) List
+}
+class Oferta {
+  <<Model>>
+  +double monto
+  +EstadoOferta estado
+}
+OfertaController --> OfertaServicio
+OfertaServicio --> OfertaRepositorio : se inyecta por constructor
+OfertaRepositorio <|.. OfertaRepositorioPostgres
+OfertaServicio ..> Oferta : crea y modifica
+
+%% ===== FLUX en el frontend (React) =====
+class VistaOfertas {
+  <<View React>>
+  +render() void
+}
+class AccionesOfertas {
+  +enviarOferta(datos) void
+  +aceptarOferta(id) void
+}
+class Dispatcher {
+  +despachar(accion) void
+}
+class StoreOfertas {
+  -List ofertas
+  +reducir(accion) void
+  +emitirCambio() void
+}
+VistaOfertas --> AccionesOfertas : el usuario dispara
+AccionesOfertas --> Dispatcher
+Dispatcher --> StoreOfertas
+StoreOfertas --> VistaOfertas : notifica el cambio
+VistaOfertas ..> OfertaController : peticion HTTP REST
+
+%% ===== ROLES DE CADA PATRON (se ven en el diagrama) =====
+note for Observador "PATRON OBSERVER - rol: Observer (interfaz)"
+note for GestorEventos "PATRON OBSERVER - rol: Subject"
+note for NotificadorEnApp "PATRON OBSERVER - rol: Observer concreto"
+note for RegistroAuditoria "PATRON OBSERVER - rol: Observer concreto"
+note for Cobro "PATRON DECORATOR - rol: Component"
+note for CobroBase "PATRON DECORATOR - rol: Component concreto"
+note for ComisionPlataforma "PATRON DECORATOR - rol: Decorator concreto (RF-25)"
+note for LimiteDeMonto "PATRON DECORATOR - Decorator concreto (RF-42, etapa posterior)"
+note for PasarelaPago "PATRON DEPENDENCY INJECTION - abstraccion de la dependencia"
+note for PasarelaSimulada "DEPENDENCY INJECTION - implementacion que se inyecta hoy"
+note for PasarelaMercadoPago "DEPENDENCY INJECTION - implementacion futura (etapa posterior)"
+note for PagoServicio "PATRON DEPENDENCY INJECTION - cliente que recibe la dependencia por constructor"
+note for OfertaController "PATRON MVC - rol: Controller"
+note for Oferta "PATRON MVC - rol: Model"
+note for Dispatcher "PATRON FLUX - Dispatcher"
+note for StoreOfertas "PATRON FLUX - Store"
+note for AccionesOfertas "PATRON FLUX - Actions"
+note for VistaOfertas "PATRONES MVC y FLUX - rol: View"

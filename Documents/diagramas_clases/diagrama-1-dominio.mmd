@@ -1,0 +1,192 @@
+classDiagram
+direction LR
+
+class Usuario {
+  +String id
+  +String nombre
+  +boolean mayor18
+  +EstadoCuenta estado
+  +int completados
+  +String medioCobro
+  +crearPublicacion() Publicacion
+  +enviarOferta(pub, monto) Oferta
+  +reportar(otro, motivo) Reporte
+  +bloquear(otro) Bloqueo
+}
+class Administrador {
+  +aprobarCuenta(usuario) void
+  +aprobarPublicacion(pub) void
+  +resolverReclamo(reclamo) void
+  +registrarAccion(accion) AccionAdmin
+}
+class EstadoCuenta {
+  <<enumeration>>
+  PENDIENTE
+  VERIFICADA
+  RECHAZADA
+  SUSPENDIDA
+}
+class VerificacionIdentidad {
+  +String fotoFrente
+  +String fotoDorso
+  +Date fechaRevision
+  +aprobar() void
+  +rechazar() void
+  +eliminarFotos() void
+}
+class AceptacionTerminos {
+  +boolean mayor18Declarado
+  +boolean accesoChatPorReclamo
+  +Date fecha
+}
+
+class Publicacion {
+  +String id
+  +TipoPublicacion tipo
+  +String titulo
+  +String descripcion
+  +double precio
+  +String modalidad
+  +int duracionHoras
+  +EstadoPublicacion estado
+  +editar() void
+  +pausar() void
+  +cerrar() void
+}
+class TipoPublicacion {
+  <<enumeration>>
+  OFRECIDO
+  SOLICITADO
+}
+class EstadoPublicacion {
+  <<enumeration>>
+  EN_REVISION
+  PUBLICADA
+  PAUSADA
+  CERRADA
+  RECHAZADA
+}
+class Categoria {
+  +String nombre
+  +boolean esAdultos
+}
+class Disponibilidad {
+  +String diasYHorarios
+}
+class Ubicacion {
+  +String descripcion
+  +double distanciaKm
+}
+
+class Oferta {
+  +String id
+  +double monto
+  +String mensaje
+  +Date fechaTentativa
+  +EstadoOferta estado
+  +aceptar() Contratacion
+  +rechazar() void
+  +vencer() void
+}
+class EstadoOferta {
+  <<enumeration>>
+  PENDIENTE
+  ACEPTADA
+  RECHAZADA
+  CANCELADA
+  VENCIDA
+}
+
+class Contratacion {
+  +String id
+  +double monto
+  +double comision
+  +Date horarioPrevistoFin
+  +boolean conReclamo
+  +confirmar(usuario) void
+  +cancelar(usuario) void
+  +liberarAutomatico() void
+}
+class ConfirmacionServicio {
+  +Date fecha
+}
+class Pago {
+  +EstadoPago estado
+  +double montoOferente
+  +double montoPlataforma
+}
+class EstadoPago {
+  <<enumeration>>
+  PENDIENTE
+  RETENIDO
+  LIBERADO
+  REEMBOLSADO
+}
+class Comprobante {
+  +String numeroOperacion
+  +Date fecha
+  +double monto
+}
+class Mensaje {
+  +String texto
+  +String imagen
+  +Date fecha
+}
+class Reclamo {
+  +String motivo
+  +String estado
+}
+class Reembolso {
+  +double monto
+  +String tipo
+  +String motivo
+}
+
+class Notificacion {
+  +String tipo
+  +String titulo
+  +String detalle
+  +boolean leida
+}
+class Reporte {
+  +String motivo
+  +Date fecha
+}
+class Bloqueo {
+  +Date fecha
+}
+class AccionAdmin {
+  +String accion
+  +String objetivo
+  +String motivo
+  +Date fecha
+}
+
+Usuario <|-- Administrador
+Usuario --> EstadoCuenta
+Usuario "1" --> "1" VerificacionIdentidad : se verifica con
+Usuario "1" --> "1" AceptacionTerminos : acepta
+Usuario "1" --> "0..*" Notificacion : recibe
+Usuario "1" --> "0..*" Reporte : recibe
+Usuario "1" --> "0..*" Bloqueo : bloquea
+Administrador "1" --> "0..*" AccionAdmin : registra
+
+Usuario "1" --> "0..*" Publicacion : es autor
+Publicacion --> TipoPublicacion
+Publicacion --> EstadoPublicacion
+Publicacion "*" --> "1" Categoria
+Publicacion "1" *-- "1" Disponibilidad
+Publicacion "1" *-- "1" Ubicacion
+
+Publicacion "1" --> "0..*" Oferta : recibe
+Usuario "1" --> "0..*" Oferta : envia
+Oferta --> EstadoOferta
+Oferta "1" --> "0..1" Contratacion : al aceptarse origina
+
+Contratacion "1" *-- "1" Pago
+Contratacion "1" *-- "0..*" Mensaje : chat
+Contratacion "1" *-- "0..2" ConfirmacionServicio
+Contratacion "1" --> "0..*" Reclamo
+Pago --> EstadoPago
+Pago "1" --> "1" Comprobante
+Reclamo "1" --> "0..1" Reembolso

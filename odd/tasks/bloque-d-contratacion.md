@@ -12,11 +12,11 @@ Rama: `feature/bloque-d-contratacion` · Entrega: `Prototype/bloqueD.html` + `Pr
 
 ## Tasks
 
-- T1 · S5 · inline · Contrato de integración con `DEUNA_STATE.contrataciones`, plantilla HTML con prefijo y renderer dentro de `#bloqueD_contratacion-root` · done · adoptó oferta `of1` como `cont_of1` sin duplicados
-- T2 · S1 · inline · Pasarela 80/20, pago a `retenido` y comprobante digital · done · `$ 12.000 / $ 9.600 / $ 2.400`, comprobante `#DU-00001-MZA`
-- T3 · S2 · inline · Chat con texto, imagen de ejemplo, respuesta automática y ubicación simulada · done · mensaje enviado, respuesta automática, foto y ubicación activa verificados
-- T4 · S3, S4 · inline · Doble confirmación, cancelación compartida y reclamo en `DEUNA_STATE.reclamos` · done · `liberado` con +1 en ambos; `reembolsado`; reclamo `rec_*` creado
-- T5 · S1-S5 · inline · Verificación sintáctica y recorrido en navegador sobre HTML temporal · done · `node --check` y consola sin errores en todos los recorridos
+- T1 · S5 · inline · Contrato de integración con `DEUNA_STATE.contrataciones`, plantilla HTML con prefijo y renderer dentro de `#bloqueD_contratacion-root` · done · commit `0b983dc` · adoptó oferta `of1` como `cont_of1` sin duplicados
+- T2 · S1 · inline · Pasarela 80/20, pago a `retenido` y comprobante digital · done · commit `0b983dc` · `$ 12.000 / $ 9.600 / $ 2.400`, comprobante `#DU-00001-MZA`
+- T3 · S2 · inline · Chat con texto, imagen de ejemplo, respuesta automática y ubicación simulada · done · commit `0b983dc` · mensaje enviado, respuesta automática, foto y ubicación activa verificados
+- T4 · S3, S4 · inline · Doble confirmación, cancelación compartida y reclamo en `DEUNA_STATE.reclamos` · done · commit `0b983dc` · `liberado` con +1 en ambos; `reembolsado`; reclamo `rec_*` creado
+- T5 · S1-S5 · inline · Verificación sintáctica y recorrido en navegador sobre HTML temporal · done · commit `0b983dc` · `node --check` y consola sin errores en todos los recorridos
 
 ## Log
 
@@ -25,4 +25,4 @@ Rama: `feature/bloque-d-contratacion` · Entrega: `Prototype/bloqueD.html` + `Pr
 - L3 — 2026-11-29 — Identidad resuelta desde `git config user.name` = `Mateo Lujan`; el plan v3.1 y el README asignan a Mateo el Bloque D (contratación). Se excluyen tareas del Frente A que requieren acciones externas (pedir material al otro equipo, coordinar cliente, enviar devolución) y el ensamblado final, que la guía reserva a William.
 - L4 — 2026-11-29 — Decisión de integración: `bloqueD.html` entrega un `<template id="bloqueD_template">` y `bloqueD.js` define `bloqueD_render()`; William pega el template en `#bloqueD_contratacion-root` y el JS en el `<script>` final sin editar el shell. El renderer adopta contrataciones creadas por Bloque C y, de forma idempotente, también una oferta `aceptada` huérfana para que el recorrido se pruebe antes del ensamblado.
 - L5 — 2026-11-29 — Verificación en navegador sobre `C:\Users\Itu\AppData\Local\Temp\opencode\deuna-bloque-d-test.html` (servidor local en `http://localhost:8765`, fuera del repo): pago 80/20 y comprobante, texto+imagen+respuesta automática+ubicación, doble confirmación con roles (pasa a `liberado` y completados 6→7 / 14→15), cancelación por ambos (pasa a `reembolsado`) y reclamo en `DEUNA_STATE.reclamos`. Consola sin errores en todos los recorridos. Ajuste posterior: al estar `liberado` o `reembolsado` ya no se muestra el botón de reclamo.
-- L6 — 2026-11-29 — Unidad de entrega confirmada en el commit de código (`feat: add Bloque D contratacion flow`); no se tocó `Prototype/index.html`. Risk: none (archivos nuevos, sin cambios en helpers o contratos compartidos; cubierto por recorridos de navegador).
+- L6 — 2026-11-29 — Unidad de entrega confirmada en `0b983dc` (`feat: add Bloque D contratacion flow`); no se tocó `Prototype/index.html`. Risk: none (archivos nuevos, sin cambios en helpers o contratos compartidos; cubierto por recorridos de navegador).

@@ -156,8 +156,13 @@ function bloqueE_notificacionesHTML() {
 /* ---------------------------- Reportar y bloquear ---------------------------- */
 
 function bloqueE_abrirReporte(id) {
+  /* Acepta un id escalar o el objeto { pubId, usuarioId } que arma el Bloque C. */
+  let targetId = id;
+  if (id && typeof id === "object") {
+    targetId = id.usuarioId || id.autorId || id.pubId || "";
+  }
   bloqueE_ui.reportModal = true;
-  bloqueE_ui.reportTargetId = id || "";
+  bloqueE_ui.reportTargetId = targetId || "";
   bloqueE_render();
 }
 
@@ -196,8 +201,7 @@ function bloqueE_reportar() {
   if (distintos >= 3) {
     DEUNA_STATE.notificaciones.unshift({
       id: "nE" + Date.now(), tipo: "reclamo", titulo: "Cuenta con 3+ reportes",
-      detalle: "La cuenta " + bloqueE_esc(bloqueE_usuarioPorId(targetId)?.nombre || targetId) +
-        " superó el umbral de reportes distintos.", leida: false, hora: "Ahora", destino: "administrador"
+      detalle: "La cuenta " + (bloqueE_usuarioPorId(targetId)?.nombre || targetId) + " superó el umbral de reportes distintos.", leida: false, hora: "Ahora", destino: "administrador"
     });
   }
   bloqueE_ui.reportModal = false;
@@ -216,6 +220,13 @@ function bloqueE_bloquear(targetId) {
     });
   }
   bloqueE_ui.reportModal = false;
+  const destinoBloqueado = Object.keys(DEUNA_STATE.usuarios || {}).find((rol) => DEUNA_STATE.usuarios[rol].id === targetId);
+  if (destinoBloqueado) {
+    DEUNA_STATE.notificaciones.unshift({
+      id: "nEB" + Date.now(), tipo: "bloqueo",
+      titulo: "Cuenta bloqueada", detalle: "Alguien te bloqueó en DeUnaAPP.", leida: false, hora: "Ahora", destino: destinoBloqueado
+    });
+  }
   bloqueE_commit("Cuenta bloqueada: dejará de verse en publicaciones");
 }
 
@@ -292,12 +303,12 @@ function bloqueE_rechazarDni(rol) {
 function bloqueE_resolverPublicacion(id, accion) {
   const pub = (DEUNA_STATE.publicaciones || []).find((p) => p.id === id);
   if (!pub) return;
-  if (accion === "aprobar") pub.estado = "publicada";
-  else pub.estado = "rechazada";
   const motivo = accion === "aprobar"
     ? "Cumple las reglas de publicación"
-    : window.prompt("Motivo del rechazo")?.trim();
+    : (window.prompt("Motivo del rechazo")?.trim() || "");
   if (accion === "rechazar" && !motivo) return;
+  if (accion === "aprobar") pub.estado = "publicada";
+  else pub.estado = "rechazada";
   const autor = DEUNA_STATE.usuarios && Object.values(DEUNA_STATE.usuarios).find((u) => u.id === pub.autorId);
   bloqueE_registrarHistorial(
     accion === "aprobar" ? "Aprobación publicación" : "Rechazo publicación",
@@ -308,9 +319,9 @@ function bloqueE_resolverPublicacion(id, accion) {
     DEUNA_STATE.notificaciones.unshift({
       id: "nEP" + Date.now(), tipo: "publicacion",
       titulo: accion === "aprobar" ? "Publicación aprobada" : "Publicación rechazada",
-      detalle: "\"" + pub.titulo + "\": " + (motivo || ""),
+      detalle: "\"" + pub.titulo + "\": " + motivo,
       leida: false, hora: "Ahora",
-      destino: Object.entries(DEUNA_STATE.usuarios).find(([, u]) => u === autor)?.[0] || ""
+      destino: autor ? (typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(autor.id) : "") : ""
     });
   }
   bloqueE_commit(accion === "aprobar" ? "Publicación aprobada" : "Publicación rechazada");
@@ -397,14 +408,24 @@ function bloqueE_suspender(id) {
   const u = bloqueE_usuarioPorId(id);
   if (u) u.estado = "suspendida";
   bloqueE_registrarHistorial("Suspensión de cuenta", u?.nombre || id, "Reincidencia reportada");
+  const destino = Object.keys(DEUNA_STATE.usuarios || {}).find((rol) => DEUNA_STATE.usuarios[rol].id === id);
+  DEUNA_STATE.notificaciones.unshift({
+    id: "nES" + Date.now(), tipo: "suspension",
+    titulo: "Cuenta suspendida", detalle: "Tu cuenta fue suspendida por el administrador.", leida: false, hora: "Ahora", destino: destino || ""
+  });
   bloqueE_commit("Cuenta suspendida");
 }
 
 function bloqueE_eliminarCuenta(id) {
   if (!window.confirm("¿Eliminar esta cuenta del prototipo?")) return;
   const entrada = Object.entries(DEUNA_STATE.usuarios).find(([, u]) => u.id === id);
+  const destino = entrada ? entrada[0] : "";
   if (entrada) entrada[1].estado = "eliminada";
   bloqueE_registrarHistorial("Eliminación de cuenta", entrada?.[1]?.nombre || id, "Decisión administrativa");
+  DEUNA_STATE.notificaciones.unshift({
+    id: "nEE" + Date.now(), tipo: "suspension",
+    titulo: "Cuenta eliminada", detalle: "Tu cuenta fue eliminada por el administrador.", leida: false, hora: "Ahora", destino: destino || ""
+  });
   bloqueE_commit("Cuenta eliminada");
 }
 
@@ -431,7 +452,7 @@ function bloqueE_resolverReclamo(id, resolucion) {
   DEUNA_STATE.notificaciones.unshift({
     id: "nER" + Date.now(), tipo: "reclamo",
     titulo: "Reclamo " + (resolucion === "rechazo" ? "rechazado" : "resuelto"),
-    detalle: motivo, leida: false, hora: "Ahora", destino: reclamo.usuarioId || ""
+    detalle: motivo, leida: false, hora: "Ahora", destino: reclamo.destino || (typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(reclamo.usuarioId) : "")
   });
   bloqueE_commit("Reclamo actualizado");
 }

@@ -400,8 +400,8 @@
       ],
       contrataciones: [],
       notificaciones: [
-        { id: "n1", tipo: "oferta", titulo: "Nueva oferta recibida", detalle: "Lucía ofertó $ 12.000 por Acompañante para ir al cine", leida: false, hora: "Hace 10 min" },
-        { id: "n2", tipo: "verificacion", titulo: "Cuenta verificada", detalle: "Tu DNI fue aprobado y las fotos se eliminaron", leida: false, hora: "Hace 2 h" }
+        { id: "n1", tipo: "oferta", titulo: "Nueva oferta recibida", detalle: "Lucía ofertó $ 12.000 por Acompañante para ir al cine", leida: false, hora: "Hace 10 min", destino: "oferente" },
+        { id: "n2", tipo: "verificacion", titulo: "Cuenta verificada", detalle: "Tu DNI fue aprobado y las fotos se eliminaron", leida: false, hora: "Hace 2 h", destino: "solicitante" }
       ],
       reportes: [],
       bloqueos: [],
@@ -422,6 +422,12 @@
     }
 
     let DEUNA_STATE = loadState();
+
+    /* Resuelve la clave de rol (destino de notificaciones) a partir del id de usuario. */
+    function deunaRolDeUsuarioId(id) {
+      const encontrado = Object.entries(DEUNA_STATE.usuarios || {}).find(([, u]) => u && u.id === id);
+      return encontrado ? encontrado[0] : "";
+    }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DEUNA_STATE));
@@ -501,7 +507,10 @@
         badge.textContent = DEUNA_STATE.currentRole === "administrador" ? "Admin" : user.estado;
       }
 
-      const unread = DEUNA_STATE.notificaciones.filter((n) => !n.leida).length;
+      const visibles = typeof bloqueE_notificacionesVisibles === "function"
+        ? bloqueE_notificacionesVisibles()
+        : DEUNA_STATE.notificaciones.filter((n) => !n.destino || n.destino === DEUNA_STATE.currentRole);
+      const unread = visibles.filter((n) => !n.leida).length;
       const navBadge = document.getElementById("nav-notif-badge");
       if (navBadge) {
         navBadge.textContent = unread;

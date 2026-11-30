@@ -38,11 +38,14 @@ const bloqueD_TEMPLATE_HTML = `
     <button type="button" id="bloqueD_tabChat" data-bloque-d-action="tab" data-bloque-d-tab="chat" class="flex-1 h-8 rounded-lg text-xs font-bold">Chat</button>
     <button type="button" id="bloqueD_tabCierre" data-bloque-d-action="tab" data-bloque-d-tab="cierre" class="flex-1 h-8 rounded-lg text-xs font-bold">Cierre</button>
   </div>
+  <div id="bloqueD_selector" class="hidden"></div>
   <div id="bloqueD_panel" class="flex flex-col gap-3"></div>
 </section>`;
 
 let bloqueD_ui = {
   tab: null,
+  contratacionId: null,
+  vistos: [],
   metodo: "visa",
   chatDraft: "",
   disputeMotivo: "La otra parte no asistió / No-show",
@@ -73,10 +76,18 @@ function bloqueD_esc(texto) {
   }[ch]));
 }
 
-function bloqueD_currentParty() {
-  const rol = DEUNA_STATE.currentRole;
-  if (rol === "oferente") return "oferente";
-  if (rol === "solicitante" || rol === "cuenta_nueva") return "solicitante";
+/* La parte se resuelve por id de usuario, no por el nombre del rol: una cuenta
+ * nueva verificada puede ser solicitante u oferente según la publicación. */
+function bloqueD_currentParty(contratacion) {
+  const usuario = (DEUNA_STATE.usuarios || {})[DEUNA_STATE.currentRole];
+  if (!usuario || DEUNA_STATE.currentRole === "administrador") return null;
+  if (contratacion) {
+    if (usuario.id === contratacion.solicitanteId) return "solicitante";
+    if (usuario.id === contratacion.oferenteId) return "oferente";
+    return null;
+  }
+  if (DEUNA_STATE.currentRole === "oferente") return "oferente";
+  if (DEUNA_STATE.currentRole === "solicitante" || DEUNA_STATE.currentRole === "cuenta_nueva") return "solicitante";
   return null;
 }
 
@@ -98,15 +109,21 @@ function bloqueD_generarNumero(contratacion) {
   return "#DU-" + base.padStart(5, "0") + "-MZA";
 }
 
-function bloqueD_notify(titulo, detalle, tipo) {
+function bloqueD_notify(titulo, detalle, tipo, destinos) {
   if (!Array.isArray(DEUNA_STATE.notificaciones)) DEUNA_STATE.notificaciones = [];
-  DEUNA_STATE.notificaciones.unshift({
-    id: "nD" + Date.now(),
-    tipo: tipo || "servicio",
-    titulo: titulo,
-    detalle: detalle,
-    leida: false,
-    hora: "Ahora"
+  const ids = Array.isArray(destinos) ? destinos : [destinos];
+  ids.forEach((usuarioId, indice) => {
+    const destino = typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(usuarioId) : "";
+    if (!destino) return;
+    DEUNA_STATE.notificaciones.unshift({
+      id: "nD" + Date.now() + indice,
+      tipo: tipo || "servicio",
+      titulo: titulo,
+      detalle: detalle,
+      leida: false,
+      hora: "Ahora",
+      destino: destino
+    });
   });
 }
 
@@ -120,13 +137,18 @@ function bloqueD_normalize(c) {
 
   const oferta = (DEUNA_STATE.ofertas || []).find((o) => o.id === (c.ofertaId || c.oferta_id));
   const publicacion = (DEUNA_STATE.publicaciones || []).find((p) => p.id === (c.publicacionId || c.pubId || (oferta && oferta.pubId)));
+  const ofertaUserId = oferta ? (oferta.deUsuarioId || oferta.solicitanteId) : "";
+  const autorId = publicacion ? publicacion.autorId : "";
+  const autorOfrece = !!(publicacion && publicacion.tipo === "ofrecido");
 
   c.id = c.id || "cont_" + (oferta ? oferta.id : Date.now());
   c.ofertaId = c.ofertaId || (oferta && oferta.id) || "";
   c.publicacionId = c.publicacionId || (publicacion && publicacion.id) || (oferta && oferta.pubId) || "";
   c.titulo = c.titulo || (publicacion && publicacion.titulo) || "Servicio acordado";
-  c.solicitanteId = c.solicitanteId || (oferta && (oferta.deUsuarioId || oferta.solicitanteId)) || DEUNA_STATE.usuarios.solicitante.id;
-  c.oferenteId = c.oferenteId || (publicacion && publicacion.autorId) || DEUNA_STATE.usuarios.oferente.id;
+  const solicitanteOrigen = publicacion ? (autorOfrece ? ofertaUserId : autorId) : ofertaUserId;
+  const oferenteOrigen = publicacion ? (autorOfrece ? autorId : ofertaUserId) : null;
+  c.solicitanteId = c.solicitanteId || solicitanteOrigen || (DEUNA_STATE.usuarios.solicitante && DEUNA_STATE.usuarios.solicitante.id) || "";
+  c.oferenteId = c.oferenteId || oferenteOrigen || (DEUNA_STATE.usuarios.oferente && DEUNA_STATE.usuarios.oferente.id) || "";
 
   const monto = Number(c.monto != null ? c.monto : (c.montoAcordado != null ? c.montoAcordado : c.total));
   c.monto = Number.isFinite(monto) && monto > 0 ? monto : (publicacion ? Number(publicacion.precio) || 0 : 0);
@@ -181,8 +203,8 @@ function bloqueD_ensure() {
       ofertaId: oferta.id,
       publicacionId: oferta.pubId || "",
       titulo: (publicacion && publicacion.titulo) || "Servicio acordado",
-      solicitanteId: oferta.deUsuarioId || DEUNA_STATE.usuarios.solicitante.id,
-      oferenteId: (publicacion && publicacion.autorId) || DEUNA_STATE.usuarios.oferente.id,
+      solicitanteId: (publicacion && publicacion.tipo === "ofrecido") ? oferta.deUsuarioId : ((publicacion && publicacion.autorId) || oferta.deUsuarioId),
+      oferenteId: (publicacion && publicacion.tipo === "ofrecido") ? ((publicacion && publicacion.autorId) || oferta.deUsuarioId) : oferta.deUsuarioId,
       monto: monto,
       fechaTentativa: oferta.fechaTentativa || "",
       duracionHoras: (publicacion && publicacion.duracionHoras) || 2,
@@ -204,7 +226,13 @@ function bloqueD_ensure() {
 
 function bloqueD_active() {
   const lista = DEUNA_STATE.contrataciones || [];
-  return lista.find((c) => c.estadoPago === "pendiente") || lista[lista.length - 1] || null;
+  if (!lista.length) return null;
+  if (bloqueD_ui.contratacionId) {
+    const elegida = lista.find((c) => c.id === bloqueD_ui.contratacionId);
+    if (elegida) return elegida;
+  }
+  const pendiente = lista.find((c) => c.estadoPago === "pendiente");
+  return pendiente || lista[lista.length - 1];
 }
 
 function bloqueD_sumarCompletados(c) {
@@ -215,11 +243,16 @@ function bloqueD_sumarCompletados(c) {
 }
 
 function bloqueD_settleAutoRelease() {
-  const c = bloqueD_active();
-  if (!c || c.estadoPago !== "liberado" || c.liquidado || c.conReclamo) return false;
-  c.liquidado = true;
-  bloqueD_sumarCompletados(c);
-  bloqueD_notify("Pago liberado automáticamente", "Pasaron 48 h sin reclamo: se acreditó el 80% al oferente.", "servicio");
+  const lista = DEUNA_STATE.contrataciones || [];
+  let liberados = false;
+  lista.forEach((c) => {
+    if (c.estadoPago !== "liberado" || c.liquidado || c.conReclamo) return;
+    c.liquidado = true;
+    bloqueD_sumarCompletados(c);
+    liberados = true;
+  });
+  if (!liberados) return false;
+  bloqueD_notify("Pago liberado automáticamente", "Pasaron 48 h sin reclamo: se acreditó el 80% al oferente.", "servicio", lista.filter((c) => c.liquidado).map((c) => c.oferenteId));
   saveState();
   return true;
 }
@@ -276,10 +309,18 @@ function bloqueD_reclamoDe(c) {
 // reclamo.estado = "resuelto" | "rechazado"
 // reclamo.resolucion = "total" | "parcial" | "rechazo"
 // reclamo.montoReembolsado (solo parcial) y reclamo.motivoAdmin
+//
+// NOTA: bloqueE_resolverReclamo pone conReclamo = false ANTES de que este sync corra,
+// por eso la condición también activa si ya hay reclamoId y el reclamo fue resuelto
+// pero aún no procesamos la resolución en esta contratación (sin resolucionReclamo).
 function bloqueD_syncReclamo(c) {
-  if (!c.conReclamo) return false;
+  // Activar si hay reclamo abierto (conReclamo=true) O si hay reclamoId con resolución
+  // pendiente de aplicar en esta contratación (conReclamo ya apagado por bloqueE).
   const r = bloqueD_reclamoDe(c);
-  if (!r || r.estado === "abierto") return false;
+  if (!r) return false;
+  if (r.estado === "abierto") return false;
+  // Si ya lo procesamos antes, no volver a hacerlo
+  if (c.resolucionReclamo) return false;
   const res = r.resolucion || (r.estado === "rechazado" ? "rechazo" : (r.estado === "resuelto" ? "total" : ""));
   if (!res) return false;
 
@@ -292,21 +333,21 @@ function bloqueD_syncReclamo(c) {
     c.estadoPago = "reembolsado";
     c.estadoServicio = "cancelado";
     c.liquidado = true;
-    bloqueD_notify("Reclamo resuelto: reembolso total", "El administrador devolvió " + bloqueD_money(c.monto) + " al solicitante.", "reclamo");
+    // bloqueE ya notifica al reclamante con destino; no duplicar aquí.
   } else if (res === "parcial") {
     const m = Math.min(Math.max(Number(r.montoReembolsado) || 0, 0), c.monto);
     c.montoReembolsado = m;
     c.estadoPago = "reembolsado";
     c.estadoServicio = "completado";
     c.liquidado = true;
-    bloqueD_notify("Reclamo resuelto: reembolso parcial", "El administrador devolvió " + bloqueD_money(m) + " de " + bloqueD_money(c.monto) + " al solicitante.", "reclamo");
+    // bloqueE ya notifica al reclamante con destino; no duplicar aquí.
   } else {
     c.montoReembolsado = 0;
     c.estadoPago = "liberado";
     c.estadoServicio = "completado";
     if (!c.liquidado) bloqueD_sumarCompletados(c);
     c.liquidado = true;
-    bloqueD_notify("Reclamo rechazado", "El administrador rechazó el reclamo: se liberó el pago al oferente.", "reclamo");
+    // bloqueE ya notifica al reclamante con destino; no duplicar aquí.
   }
   return true;
 }
@@ -367,7 +408,9 @@ function bloqueD_fila(label, valor, detalle) {
 }
 
 function bloqueD_pagoHTML(c) {
-  const otro = bloqueD_nombre(c, bloqueD_currentParty() === "oferente" ? "solicitante" : "oferente", true);
+  const party = bloqueD_currentParty(c);
+  const otro = bloqueD_nombre(c, party === "oferente" ? "solicitante" : "oferente", true);
+  const puedePagar = party === "solicitante";
   const pagado = c.estadoPago !== "pendiente";
   const metodoCard = (id, marca, detalle, saldo, vence, seleccionado) => `
     <button type="button" data-bloque-d-action="metodo" data-bloque-d-metodo="${id}"
@@ -435,15 +478,21 @@ function bloqueD_pagoHTML(c) {
         <span class="material-symbols-outlined text-[14px]">password</span>
         CVV simulado: <strong>123</strong> · auto-completado en Sandbox
       </p>
+      ${puedePagar ? "" : `<p class="text-[11px] text-on-surface-variant mt-2">El método de pago lo confirma el solicitante desde su pasarela.</p>`}
     </div>
 
     ${pagado
       ? '<div class="rounded-xl bg-primary-fixed p-3 text-xs font-semibold text-on-primary-fixed flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">check_circle</span>Pago ya confirmado. Revisá el comprobante.</div>'
-      : `<button type="button" data-bloque-d-action="pagar"
-          class="w-full h-12 rounded-full bg-primary text-on-primary text-sm font-extrabold flex items-center justify-center gap-2 shadow-md active:scale-95 transition-transform">
-          <span class="material-symbols-outlined text-[18px]">bolt</span>
-          Confirmar pago simulado (${bloqueD_money(c.monto)})
-        </button>`}
+      : puedePagar
+        ? `<button type="button" data-bloque-d-action="pagar"
+            class="w-full h-12 rounded-full bg-primary text-on-primary text-sm font-extrabold flex items-center justify-center gap-2 shadow-md active:scale-95 transition-transform">
+            <span class="material-symbols-outlined text-[18px]">bolt</span>
+            Confirmar pago simulado (${bloqueD_money(c.monto)})
+          </button>`
+        : `<div class="rounded-xl bg-surface-container p-3 text-xs font-semibold text-on-surface-variant flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">lock</span>
+            Esperando que el solicitante confirme el pago simulado para habilitar el chat.
+          </div>`}
     <p class="text-[11px] text-on-surface-variant text-center">
       Operación de prueba: al confirmar se emite comprobante y se abre el chat privado.
     </p>
@@ -453,6 +502,7 @@ function bloqueD_pagoHTML(c) {
 function bloqueD_comprobanteHTML(c) {
   const numero = (c.comprobante && c.comprobante.numero) || bloqueD_generarNumero(c);
   const medio = (c.comprobante && c.comprobante.medio) || "Visa Débito (•••• 4242)";
+  const party = bloqueD_currentParty(c);
   const estados = ["pendiente", "retenido", "liberado", "reembolsado"];
   const pasos = estados.map((e) => {
     const activo = e === c.estadoPago;
@@ -461,7 +511,7 @@ function bloqueD_comprobanteHTML(c) {
       <p class="text-[10px] mt-1 ${activo ? "font-bold text-primary" : "text-on-surface-variant"}">${bloqueD_estadoLabel(e)}</p>
     </div>`;
   }).join("");
-  const otro = bloqueD_nombre(c, bloqueD_currentParty() === "oferente" ? "solicitante" : "oferente", true);
+  const otro = bloqueD_nombre(c, party === "oferente" ? "solicitante" : "oferente", true);
 
   return `
   <div class="flex flex-col gap-3">
@@ -530,7 +580,7 @@ function bloqueD_comprobanteHTML(c) {
   </div>`;
 }
 
-function bloqueD_mensajeHTML(m, yo) {
+function bloqueD_mensajeHTML(m, yo, c) {
   const propio = m.de === yo;
   const sistema = m.de === "sistema";
   if (sistema) {
@@ -545,22 +595,24 @@ function bloqueD_mensajeHTML(m, yo) {
          <span class="text-[10px] font-semibold">${bloqueD_esc(m.texto)}</span>
        </div>`
     : `<p class="text-xs leading-relaxed">${bloqueD_esc(m.texto)}</p>`;
+  const party = (m.de === "oferente" ? "oferente" : "solicitante");
+  const nombreRemitente = bloqueD_nombre(c, party, true);
   return `<div class="flex flex-col ${propio ? "self-end items-end" : "self-start items-start"} max-w-[82%]">
     <div class="rounded-2xl px-3 py-2 ${propio ? "bg-primary-fixed text-on-primary-fixed" : "bg-surface-container"}">
       ${contenido}
     </div>
     <p class="text-[10px] text-outline mt-0.5">
-      ${propio ? "Vos" : bloqueD_esc(bloqueD_nombre({ solicitanteId: "", oferenteId: "" }, m.de === "oferente" ? "oferente" : "solicitante", true))}
+      ${propio ? "Vos" : bloqueD_esc(nombreRemitente)}
       · ${bloqueD_esc(m.hora || "")}
     </p>
   </div>`;
 }
 
 function bloqueD_chatHTML(c) {
-  const party = bloqueD_currentParty() || "solicitante";
+  const party = bloqueD_currentParty(c) || "solicitante";
   const otro = party === "oferente" ? "solicitante" : "oferente";
   const nombreOtro = bloqueD_nombre(c, otro, true);
-  const mensajes = c.chat.map((m) => bloqueD_mensajeHTML(m, party)).join("");
+  const mensajes = c.chat.map((m) => bloqueD_mensajeHTML(m, party, c)).join("");
 
   return `
   <div class="flex flex-col gap-3">
@@ -635,7 +687,7 @@ function bloqueD_chatHTML(c) {
 }
 
 function bloqueD_cierreHTML(c) {
-  const party = bloqueD_currentParty();
+  const party = bloqueD_currentParty(c);
   const otro = party === "oferente" ? "solicitante" : "oferente";
   const nombreOtro = bloqueD_nombre(c, otro, true);
   const liquidado = c.estadoPago === "liberado" || c.estadoPago === "reembolsado";
@@ -797,6 +849,10 @@ function bloqueD_onClick(event) {
   if (!c) return;
 
   if (accion === "pagar") {
+    if (bloqueD_currentParty(c) !== "solicitante") {
+      showToast("Solo el solicitante puede confirmar el pago simulado");
+      return;
+    }
     if (c.estadoPago !== "pendiente") return;
     c.estadoPago = "retenido";
     c.estadoServicio = "pendiente";
@@ -811,7 +867,7 @@ function bloqueD_onClick(event) {
       hora: bloqueD_hora(),
       tipo: "sistema"
     });
-    bloqueD_notify("Pago en custodia confirmado", "Se acreditará el 80% cuando ambas partes confirmen el servicio.", "servicio");
+    bloqueD_notify("Pago en custodia confirmado", "Se acreditará el 80% cuando ambas partes confirmen el servicio.", "servicio", c.oferenteId);
     bloqueD_ui.tab = "comprobante";
     showToast("Pago simulado confirmado: fondos retenidos");
     bloqueD_commit();
@@ -861,7 +917,7 @@ function bloqueD_onClick(event) {
   }
 
   if (accion === "mensaje" || accion === "imagen") {
-    const party = bloqueD_currentParty() || "solicitante";
+    const party = bloqueD_currentParty(c) || "solicitante";
     const texto = accion === "imagen"
       ? "Foto de ejemplo del punto de encuentro 📸"
       : String(bloqueD_ui.chatDraft || "").trim();
@@ -912,7 +968,7 @@ function bloqueD_onClick(event) {
   }
 
   if (accion === "confirmar") {
-    const party = bloqueD_currentParty();
+    const party = bloqueD_currentParty(c);
     if (!party) {
       showToast("Cambiá a Solicitante u Oferente para confirmar");
       return;
@@ -931,7 +987,7 @@ function bloqueD_onClick(event) {
       c.estadoPago = "liberado";
       c.estadoServicio = "completado";
       bloqueD_sumarCompletados(c);
-      bloqueD_notify("Servicio completado", "Doble confirmación: se liberó el 80% y sumó +1 para ambos.", "servicio");
+      bloqueD_notify("Servicio completado", "Doble confirmación: se liberó el 80% y sumó +1 para ambos.", "servicio", [c.solicitanteId, c.oferenteId]);
       showToast("Doble confirmación: 80% liberado y +1 completado para ambos");
     } else {
       showToast("Confirmación registrada. Falta la de la otra parte.");
@@ -941,7 +997,7 @@ function bloqueD_onClick(event) {
   }
 
   if (accion === "cancelar") {
-    const party = bloqueD_currentParty();
+    const party = bloqueD_currentParty(c);
     if (!party) {
       showToast("Cambiá a Solicitante u Oferente para cancelar");
       return;
@@ -957,7 +1013,7 @@ function bloqueD_onClick(event) {
       c.estadoServicio = "cancelado";
       c.montoReembolsado = c.monto;
       c.liquidado = true;
-      bloqueD_notify("Reembolso total", "Ambas partes cancelaron antes del servicio: se devolvió el 100%.", "servicio");
+      bloqueD_notify("Reembolso total", "Ambas partes cancelaron antes del servicio: se devolvió el 100%.", "servicio", [c.solicitanteId, c.oferenteId]);
       showToast("Reembolso total automático aplicado");
     } else {
       showToast("Cancelación registrada. Falta la aceptación de la otra parte.");
@@ -977,29 +1033,50 @@ function bloqueD_onClick(event) {
       showToast("Ya hay un reclamo abierto para esta contratación");
       return;
     }
-    const detalle = String(bloqueD_ui.disputeDetalle || "").trim();
-    if (!detalle) {
+    const detail = String(bloqueD_ui.disputeDetalle || "").trim();
+    if (!detail) {
       showToast("Explicá brevemente qué pasó");
+      return;
+    }
+    const currentUser = (DEUNA_STATE.usuarios || {})[DEUNA_STATE.currentRole];
+    const party = bloqueD_currentParty(c);
+    if (!party) {
+      showToast("Cambiá a Solicitante u Oferente para reclamar");
+      return;
+    }
+    if (c.estadoPago !== "retenido") {
+      showToast("Solo podés reclamar con el pago retenido");
+      return;
+    }
+    const deadlineReclamo = bloqueD_deadlineReclamo(c);
+    if (deadlineReclamo && Date.now() > deadlineReclamo.getTime()) {
+      showToast("Venció el plazo de reclamo");
       return;
     }
     const reclamo = {
       id: "rec_" + Date.now(),
       contratacionId: c.id,
+      // titulo y usuarioId que necesita el panel admin de bloqueE para mostrarlo correctamente
+      titulo: c.titulo || "Reclamo de contratación",
+      usuarioId: currentUser ? currentUser.id : "",
+      destino: DEUNA_STATE.currentRole,
       tipo: "reembolso",
       motivo: bloqueD_ui.disputeMotivo || "Otro motivo",
-      detalle: detalle,
+      detalle: detail,
       monto: c.monto,
       estado: "abierto",
       fecha: bloqueD_fecha(),
       solicitanteId: c.solicitanteId,
       oferenteId: c.oferenteId,
-      archivo: bloqueD_ui.disputeArchivo || ""
+      archivo: bloqueD_ui.disputeArchivo || "",
+      // snapshot del chat al momento del reclamo para que el admin pueda revisarlo
+      chat: (c.chat || []).filter((m) => m.tipo !== "sistema").slice(-20)
     };
     if (!Array.isArray(DEUNA_STATE.reclamos)) DEUNA_STATE.reclamos = [];
     DEUNA_STATE.reclamos.push(reclamo);
     c.conReclamo = true;
     c.reclamoId = reclamo.id;
-    bloqueD_notify("Nuevo reclamo de reembolso", reclamo.motivo + " · " + bloqueD_money(c.monto), "reclamo");
+    bloqueD_notify("Nuevo reclamo de reembolso", reclamo.motivo + " · " + bloqueD_money(c.monto), "reclamo", currentUser ? currentUser.id : "admin");
     bloqueD_ui.disputeAbierto = false;
     bloqueD_ui.disputeDetalle = "";
     bloqueD_ui.disputeArchivo = "";
@@ -1018,6 +1095,11 @@ function bloqueD_onInput(event) {
 function bloqueD_onChange(event) {
   if (event.target.id === "bloqueD_disputeMotivo") bloqueD_ui.disputeMotivo = event.target.value;
   if (event.target.id === "bloqueD_disputeArchivo") bloqueD_ui.disputeArchivo = event.target.files && event.target.files[0] ? event.target.files[0].name : "";
+  if (event.target.id === "bloqueD_contratoSelect") {
+    bloqueD_ui.contratacionId = event.target.value;
+    bloqueD_ui.tab = null;
+    bloqueD_render();
+  }
 }
 
 function bloqueD_render() {
@@ -1035,10 +1117,36 @@ function bloqueD_render() {
     root.dataset.bloqueDBound = "1";
   }
 
+  const lista = DEUNA_STATE.contrataciones || [];
+  const nuevos = lista.filter((c) => !bloqueD_ui.vistos.includes(c.id));
+  if (nuevos.length) {
+    bloqueD_ui.contratacionId = nuevos[nuevos.length - 1].id;
+    bloqueD_ui.vistos = bloqueD_ui.vistos.concat(nuevos.map((c) => c.id));
+    bloqueD_ui.tab = null;
+  }
+
   const plantilla = document.getElementById("bloqueD_template");
   root.innerHTML = plantilla ? plantilla.innerHTML : bloqueD_TEMPLATE_HTML;
 
   const c = bloqueD_active();
+  const activoSel = (c && c.id) || "";
+
+  const selector = document.getElementById("bloqueD_selector");
+  if (selector) {
+    if (lista.length > 1) {
+      selector.classList.remove("hidden");
+      selector.innerHTML = `<div class="flex flex-col gap-1">
+        <label class="text-[11px] font-bold text-on-surface-variant" for="bloqueD_contratoSelect">Contratación</label>
+        <select id="bloqueD_contratoSelect" class="w-full h-9 rounded-xl bg-surface-container-low px-2 text-xs">
+          ${lista.map((x) => `<option value="${bloqueD_esc(x.id)}" ${x.id === activoSel ? "selected" : ""}>${bloqueD_esc(x.titulo)} · ${bloqueD_estadoLabel(x.estadoPago)}</option>`).join("")}
+        </select>
+      </div>`;
+    } else {
+      selector.classList.add("hidden");
+      selector.innerHTML = "";
+    }
+  }
+
   let tab = bloqueD_ui.tab || bloqueD_defaultTab(c);
   if (c && c.estadoPago === "pendiente" && (tab === "chat" || tab === "comprobante")) tab = "pago";
   bloqueD_ui.tab = tab;

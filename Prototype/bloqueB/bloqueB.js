@@ -96,11 +96,13 @@ function bloqueB_puedeEditar(pub) {
   return pub.estado !== "cerrada" && !bloqueB_tieneOfertaAceptada(pub);
 }
 
-function bloqueB_notify(titulo, detalle, tipo) {
+function bloqueB_notify(titulo, detalle, tipo, destinoUsuarioId) {
   if (!Array.isArray(DEUNA_STATE.notificaciones)) DEUNA_STATE.notificaciones = [];
+  const destino = typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(destinoUsuarioId) : "";
+  if (!destino) return;
   DEUNA_STATE.notificaciones.unshift({
     id: "nB" + Date.now() + Math.floor(Math.random() * 1000),
-    tipo: tipo || "publicacion", titulo: titulo, detalle: detalle, leida: false, hora: "Ahora"
+    tipo: tipo || "publicacion", titulo: titulo, detalle: detalle, leida: false, hora: "Ahora", destino: destino
   });
 }
 
@@ -124,7 +126,8 @@ function bloqueB_cancelarOfertasPendientes(pub, motivo) {
     bloqueB_notify(
       "Oferta cancelada",
       "La publicación \"" + pub.titulo + "\" fue " + motivo + " y tu oferta pendiente se canceló.",
-      "oferta"
+      "oferta",
+      o.deUsuarioId
     );
   });
   return pendientes.length;
@@ -188,7 +191,8 @@ function bloqueB_guardar() {
       "Publicación editada",
       "\"" + pub.titulo + "\" volvió a revisión (plazo máx. 24 h)." +
         (canceladas ? " Se cancelaron " + canceladas + " oferta(s) pendiente(s)." : ""),
-      "publicacion"
+      "publicacion",
+      u.id
     );
     showToast("Cambios guardados: vuelve a revisión" + (canceladas ? " y se cancelaron " + canceladas + " oferta(s)" : ""));
   } else {
@@ -199,7 +203,8 @@ function bloqueB_guardar() {
       "Publicación enviada a revisión",
       "\"" + datos.titulo + "\" será revisada por el administrador (plazo máx. 24 h)." +
         (datos.adultos ? " Las publicaciones de Adultos (+18) tienen revisión obligatoria." : ""),
-      "publicacion"
+      "publicacion",
+      u.id
     );
     showToast("Publicación enviada a revisión (máx. 24 h)");
   }
@@ -257,6 +262,13 @@ function bloqueB_pausar(id) {
 function bloqueB_reanudar(id) {
   const pub = bloqueB_buscar(id);
   if (!pub || pub.estado !== "pausada") return;
+  /* RN-03 / RF-21: una cuenta suspendida o no verificada no puede volver a publicar. */
+  if (!bloqueB_puedePublicar()) {
+    showToast("Tu cuenta tiene que estar verificada para reanudar la publicación");
+    return;
+  }
+  const u = bloqueB_usuario();
+  if (!u || pub.autorId !== u.id) return;
   pub.estado = "publicada";
   showToast("Publicación reanudada");
   bloqueB_commit();

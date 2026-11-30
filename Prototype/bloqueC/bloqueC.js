@@ -101,20 +101,29 @@ function bloqueC_mazoDe(usuario) {
 }
 
 /* RN-23: si dos usuarios se bloquean, dejan de ver las publicaciones del otro (en ambos sentidos).
- * Bloque E define el formato; acepta { bloqueadorId, bloqueadoId } y variantes parecidas. */
+ * Bloque E guarda { usuarioId: bloqueado, bloqueadoPorId: bloqueador, activo }. */
 function bloqueC_estanBloqueados(aId, bId) {
   return (DEUNA_STATE.bloqueos || []).some((b) => {
-    const x = b.bloqueadorId || b.porId || b.de || b.usuarioId || b.autorId;
-    const y = b.bloqueadoId || b.a || b.objetivoId || b.hacia;
+    if (b.activo === false) return false;
+    const x = b.bloqueadorId || b.bloqueadoPorId || b.porId || b.de || b.autorId;
+    const y = b.bloqueadoId || b.a || b.objetivoId || b.hacia || b.usuarioId;
     return (x === aId && y === bId) || (x === bId && y === aId);
   });
 }
 
-function bloqueC_notify(titulo, detalle, tipo) {
+/* RF-40 / RN-18: las cuentas suspendidas o eliminadas no muestran publicaciones. */
+function bloqueC_autorVisible(p) {
+  const autor = bloqueC_usuarioPorId(p.autorId);
+  return !!autor && autor.estado !== "suspendida" && autor.estado !== "eliminada";
+}
+
+function bloqueC_notify(titulo, detalle, tipo, destinoUsuarioId) {
   if (!Array.isArray(DEUNA_STATE.notificaciones)) DEUNA_STATE.notificaciones = [];
+  const destino = typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(destinoUsuarioId) : "";
+  if (!destino) return;
   DEUNA_STATE.notificaciones.unshift({
     id: "nC" + Date.now() + Math.floor(Math.random() * 1000),
-    tipo: tipo || "oferta", titulo: titulo, detalle: detalle, leida: false, hora: "Ahora"
+    tipo: tipo || "oferta", titulo: titulo, detalle: detalle, leida: false, hora: "Ahora", destino: destino
   });
 }
 
@@ -150,6 +159,7 @@ function bloqueC_mazo(ignorarFiltros) {
   const f = bloqueC_ui.filtros;
   return (DEUNA_STATE.publicaciones || []).filter((p) => {
     if (p.estado !== "publicada" || p.autorId === u.id) return false;
+    if (!bloqueC_autorVisible(p)) return false;
     if (m.descartadas.includes(p.id) || m.interes.includes(p.id)) return false;
     if (bloqueC_tienePendiente(p.id, u.id)) return false;
     if (bloqueC_estanBloqueados(u.id, p.autorId)) return false;
@@ -168,6 +178,7 @@ function bloqueC_categorias() {
   const set = [];
   (DEUNA_STATE.publicaciones || []).forEach((p) => {
     if (p.estado !== "publicada") return;
+    if (!bloqueC_autorVisible(p)) return;
     if (p.adultos && (!u || u.estado !== "verificada")) return;
     if (!set.includes(p.categoria)) set.push(p.categoria);
   });
@@ -282,7 +293,9 @@ function bloqueC_enviarOferta() {
   });
   bloqueC_notify(
     "Nueva oferta recibida",
-    bloqueC_nombre(u.id).split(" ")[0] + " ofertó " + bloqueC_money(monto) + " por " + pub.titulo
+    bloqueC_nombre(u.id).split(" ")[0] + " ofertó " + bloqueC_money(monto) + " por " + pub.titulo,
+    "oferta",
+    pub.autorId
   );
   bloqueC_ui.ofertaPubId = null;
   bloqueC_ui.errores = [];
@@ -320,7 +333,7 @@ function bloqueC_aceptar(ofertaId) {
   o.estado = "aceptada";
   otras.forEach((x) => {
     x.estado = "rechazada"; /* RF-19 / RN-08 */
-    bloqueC_notify("Oferta rechazada", "La publicación \"" + pub.titulo + "\" aceptó otra oferta.");
+    bloqueC_notify("Oferta rechazada", "La publicación \"" + pub.titulo + "\" aceptó otra oferta.", "oferta", x.deUsuarioId);
   });
   pub.estado = "cerrada"; /* RF-10 */
 
@@ -346,7 +359,8 @@ function bloqueC_aceptar(ofertaId) {
   bloqueC_notify(
     "Oferta aceptada",
     "Aceptaron tu oferta de " + bloqueC_money(o.monto) + " por " + pub.titulo + ". Falta el pago para abrir el chat.",
-    "oferta"
+    "oferta",
+    o.deUsuarioId
   );
   showToast("Oferta aceptada: falta el pago para habilitar el chat");
   bloqueC_commit();
@@ -361,7 +375,7 @@ function bloqueC_rechazar(ofertaId) {
     return;
   }
   o.estado = "rechazada";
-  bloqueC_notify("Oferta rechazada", "Rechazaron tu oferta por \"" + pub.titulo + "\".");
+  bloqueC_notify("Oferta rechazada", "Rechazaron tu oferta por \"" + pub.titulo + "\".", "oferta", o.deUsuarioId);
   showToast("Oferta rechazada");
   bloqueC_commit();
 }
@@ -467,7 +481,7 @@ function bloqueC_interesHTML() {
   const u = bloqueC_usuario();
   if (!u) return "";
   const ids = bloqueC_mazoDe(u).interes;
-  const pubs = ids.map(bloqueC_buscarPub).filter((p) => p && p.estado === "publicada");
+  const pubs = ids.map(bloqueC_buscarPub).filter((p) => p && p.estado === "publicada" && bloqueC_autorVisible(p));
   if (!pubs.length) return "";
   return `<div id="bloqueC_interes" class="flex flex-col gap-2">
     <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Con interés (${pubs.length})</p>` +

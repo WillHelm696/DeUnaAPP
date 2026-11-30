@@ -89,7 +89,7 @@
     </div>
   </header>
   <div id="demo-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center p-4 bg-on-background/40 backdrop-blur-sm" onclick="if(event.target === this) toggleDemoModal(false)">
-    <div class="w-full max-w-sm rounded-2xl bg-surface-container-lowest p-4 shadow-xl flex flex-col gap-3">
+    <div class="w-full max-w-sm rounded-2xl bg-surface-container-lowest p-4 shadow-xl flex flex-col gap-3 overflow-y-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-1.5 text-primary font-bold text-base">
           <span class="material-symbols-outlined text-[20px]">settings_timelapse</span>
@@ -105,9 +105,17 @@
           <span>Avanzar +72 h (vencer ofertas sin respuesta)</span>
           <span class="material-symbols-outlined text-[18px] text-secondary">hourglass_bottom</span>
         </button>
+        <button type="button" onclick="advanceHours(24)" class="h-10 px-3 rounded-lg bg-surface-container text-on-surface text-xs font-semibold flex items-center justify-between hover:bg-surface-container-high">
+          <span>Avanzar +24 h (vencer pagos sin cobrar)</span>
+          <span class="material-symbols-outlined text-[18px] text-error">error</span>
+        </button>
         <button type="button" onclick="advanceHours(48)" class="h-10 px-3 rounded-lg bg-surface-container text-on-surface text-xs font-semibold flex items-center justify-between hover:bg-surface-container-high">
           <span>Avanzar +48 h (liberar pagos sin reclamo)</span>
           <span class="material-symbols-outlined text-[18px] text-tertiary-container">verified_user</span>
+        </button>
+        <button type="button" onclick="simularPagoFalla(true)" class="h-10 px-3 rounded-lg bg-error-container text-on-error-container text-xs font-semibold flex items-center justify-between hover:opacity-90">
+          <span>Simular fallo de pago (tarjeta rechazada)</span>
+          <span class="material-symbols-outlined text-[18px] text-error">credit_card</span>
         </button>
         <button type="button" onclick="resetDemoData()" class="h-10 px-3 rounded-lg bg-error-container text-on-error-container text-xs font-semibold flex items-center justify-between hover:opacity-90">
           <span>Reiniciar datos de ejemplo</span>
@@ -306,6 +314,134 @@ function deunaRolDeUsuarioId(id) {
   return encontrado ? encontrado[0] : "";
 }
 
+/* ============================================================
+   CAPA DE DOMINIO — materializada a partir de los diagramas
+   Documents/diagramas_clases/diagrama-1-dominio.mmd
+   Documents/diagramas_clases/diagrama-2-patrones.mmd
+   ============================================================ */
+
+class EstadoCuenta {
+  static PENDIENTE = "pendiente";
+  static VERIFICADA = "verificada";
+  static RECHAZADA = "rechazada";
+  static SUSPENDIDA = "suspendida";
+}
+class TipoPublicacion {
+  static OFRECIDO = "ofrecido";
+  static SOLICITADO = "solicitado";
+}
+class EstadoPublicacion {
+  static EN_REVISION = "en_revision";
+  static PUBLICADA = "publicada";
+  static PAUSADA = "pausada";
+  static CERRADA = "cerrada";
+  static RECHAZADA = "rechazada";
+}
+class EstadoOferta {
+  static PENDIENTE = "pendiente";
+  static ACEPTADA = "aceptada";
+  static RECHAZADA = "rechazada";
+  static CANCELADA = "cancelada";
+  static VENCIDA = "vencida";
+}
+class EstadoPago {
+  static PENDIENTE = "pendiente";
+  static RETENIDO = "retenido";
+  static LIBERADO = "liberado";
+  static REEMBOLSADO = "reembolsado";
+}
+
+class Notificacion {
+  constructor({ tipo, titulo, detalle, leida = false, hora = "Ahora", destino = "" }) {
+    this.tipo = tipo || "sistema";
+    this.titulo = titulo || "";
+    this.detalle = detalle || "";
+    this.leida = !!leida;
+    this.hora = hora;
+    this.destino = destino;
+  }
+}
+
+/* PATRON OBSERVER — GestorEventos (Subject) + NotificadorEnApp y RegistroAuditoria (Observers) */
+class GestorEventos {
+  constructor() { this._observadores = new Map(); }
+  suscribir(tipo, observador) {
+    if (!this._observadores.has(tipo)) this._observadores.set(tipo, new Set());
+    this._observadores.get(tipo).add(observador);
+    return () => { const set = this._observadores.get(tipo); if (set) set.delete(observador); };
+  }
+  emitir(tipo, payload) { const set = this._observadores.get(tipo); if (set) set.forEach(o => o.actualizar({ tipo, payload })); }
+  notificar(payload) {
+    const n = new Notificacion(payload);
+    if (Array.isArray(DEUNA_STATE.notificaciones)) DEUNA_STATE.notificaciones.unshift(n);
+    this.emitir("NOTIFICACION", n);
+    return n;
+  }
+  registrarAccionAdmin(payload) {
+    const h = { id: "h" + Date.now() + Math.floor(Math.random() * 1e3), accion: payload.accion, objetivo: payload.objetivo, motivo: payload.motivo || "—", fecha: payload.fecha || "Ahora" };
+    if (Array.isArray(DEUNA_STATE.historialAdmin)) DEUNA_STATE.historialAdmin.unshift(h);
+    this.emitir("ACCESO_ADMIN", h);
+  }
+}
+class NotificadorEnApp {
+  constructor(gestor) { this.gestor = gestor; }
+  actualizar(evento) { this.gestor.emitir("NOTIFICACION_LEIDA", evento); }
+}
+class RegistroAuditoria {
+  constructor(gestor) { this.gestor = gestor; }
+  actualizar(evento) { this.gestor.emitir("ACCESO_ADMIN", evento); }
+}
+
+/* PATRON DECORATOR — Cobro (Component) / CobroBase (Component) / ComisionPlataforma (Decorator) / LimiteDeMonto (Decorator) */
+class Cobro {
+  monto() { return 0; }
+  detalle() { return ""; }
+}
+class CobroBase extends Cobro {
+  constructor(montoAcordado) { super(); this.montoAcordado = montoAcordado; }
+  monto() { return this.montoAcordado; }
+  detalle() { return "Monto acordado: " + this.montoAcordado; }
+}
+class ComisionPlataforma extends Cobro {
+  constructor(envuelto, tasa) { super(); this.envuelto = envuelto; this.tasa = tasa || 0.20; }
+  monto() { const base = this.envuelto.monto(); return Math.round(base * this.tasa); }
+  comision() { return this.monto(); }
+  montoOferente() { const base = this.envuelto.monto(); return base - this.monto(); }
+  detalle() { return this.envuelto.detalle() + " · Comisión " + Math.round(this.tasa * 100) + "%"; }
+}
+class LimiteDeMonto extends Cobro {
+  constructor(envuelto, limite) { super(); this.envuelto = envuelto; this.limite = limite; }
+  monto() { return Math.min(this.envuelto.monto(), this.limite); }
+  detalle() { return "Límite " + this.limite + " · " + this.envuelto.detalle(); }
+}
+
+/* PATRON DE DEPENDENCY INJECTION — PasarelaPago (abstracción) / PasarlaSimulada (implementación) / PagoServicio (cliente) */
+class PasarelaPago {
+  cobrar(monto) { return "operacion-simulada"; }
+  liberar(operacion) { return true; }
+  reembolsar(operacion, monto) { return monto > 0; }
+}
+class PasarlaSimulada extends PasarelaPago {
+  cobrar(monto) { return "op_simulada_" + Date.now(); }
+  liberar(operacion) { return true; }
+  reembolsar(operacion, monto) { return monto > 0; }
+}
+class PagoServicio {
+  constructor(pasarela) { this.pasarela = pasarela; }
+  retener(contratacion) { return this.pasarela.liberar("retenido:" + ((contratacion && contratacion.id) || Date.now())); }
+  liberar(contratacion) { return this.pasarela.liberar("liberado:" + ((contratacion && contratacion.id) || Date.now())); }
+  reembolsar(contratacion, monto) { return this.pasarela.reembolsar("reembolso:" + ((contratacion && contratacion.id) || Date.now()), monto); }
+}
+
+const gestorEventos = new GestorEventos();
+const notificadorEnApp = new NotificadorEnApp(gestorEventos);
+const registroAuditoria = new RegistroAuditoria(gestorEventos);
+gestorEventos.suscribir("NOTIFICACION", notificadorEnApp);
+gestorEventos.suscribir("NOTIFICACION", registroAuditoria);
+gestorEventos.suscribir("ACCESO_ADMIN", registroAuditoria);
+const pasarelaPago = new PasarlaSimulada();
+const pagoServicio = new PagoServicio(pasarelaPago);
+
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(DEUNA_STATE));
   updateShellUI();
@@ -352,6 +488,23 @@ function advanceHours(hours) {
       if (o.estado === "pendiente") o.estado = "vencida";
     });
     showToast("Simulado +72 h: ofertas pendientes vencidas");
+  } else if (hours === 24) {
+    let canceladas = 0;
+    DEUNA_STATE.contrataciones.forEach(c => {
+      if (c.estadoPago !== "retenido" || c.conReclamo) return;
+      const oferta = (DEUNA_STATE.ofertas || []).find(o => o.id === (c.ofertaId || c.oferta_id));
+      const pubId = (oferta && (oferta.pubId || oferta.publicacionId)) || c.publicacionId;
+      const pub = pubId ? (DEUNA_STATE.publicaciones || []).find(p => p.id === pubId) : null;
+      if (pub && pub.estado === "cerrada") {
+        pub.estado = "publicada";
+        canceladas++;
+      }
+      c.estadoPago = "cancelada";
+      c.estadoServicio = "cancelado";
+      c.liquidado = true;
+      bloqueD_notify("Pago vencido", "Pasaron 24 h sin confirmación: se canceló la contratación sin reembolso.", "servicio", [ c.solicitanteId, c.oferenteId ]);
+    });
+    showToast("Simulado +24 h: pagos sin cobrar cancelados" + (canceladas ? " y publicaciones reabiertas" : ""));
   } else if (hours === 48) {
     DEUNA_STATE.contrataciones.forEach(c => {
       if (c.estadoPago === "retenido" && !c.conReclamo) {
@@ -369,12 +522,22 @@ function advanceHours(hours) {
 function resetDemoData() {
   localStorage.removeItem(STORAGE_KEY);
   DEUNA_STATE = structuredClone(DEFAULT_STATE);
+  simulacionPagoFalla = false;
   toggleDemoModal(false);
   navigateTo("explorar");
   showToast("Datos de ejemplo reiniciados");
 }
 
 let shellRedirigiendo = false;
+let simulacionPagoFalla = false;
+
+function simularPagoFalla(falla) {
+  simulacionPagoFalla = !!falla;
+  toggleDemoModal(false);
+  saveState();
+  renderAllBlocks();
+  showToast(falla ? "Pago simulado: tarjeta rechazada" : "Pago simulado: tarjeta aprobada");
+}
 
 function vistasPermitidas() {
   const user = DEUNA_STATE.usuarios[DEUNA_STATE.currentRole];
@@ -502,6 +665,11 @@ const BLOQUEA_ESTADOS = {
     label: "Suspendida ⊘",
     icon: "block",
     pill: "bg-inverse-surface text-inverse-on-surface shadow-md ring-2 ring-outline-variant"
+  },
+  eliminada: {
+    label: "Eliminada",
+    icon: "block",
+    pill: "bg-surface-container-high text-on-surface-variant shadow-md ring-2 ring-outline-variant"
   }
 };
 
@@ -648,25 +816,8 @@ function bloqueA_aplicarEstado(rol, estado, motivo, admin) {
     suspendida: [ "Cuenta suspendida", motivo || "Tu cuenta fue suspendida por el administrador", "Suspensión de cuenta" ],
     pendiente: [ "Verificación en revisión", "Tu cuenta volvió a pendiente", "Cuenta a pendiente" ]
   }[estado];
-  const id = Date.now().toString(36);
-  DEUNA_STATE.notificaciones.unshift({
-    id: "n" + id,
-    tipo: "verificacion",
-    titulo: cfg[0],
-    detalle: cfg[1],
-    leida: false,
-    hora: "Ahora",
-    destino: rol
-  });
-  if (Array.isArray(DEUNA_STATE.historialAdmin)) {
-    DEUNA_STATE.historialAdmin.unshift({
-      id: "h" + id,
-      accion: cfg[2],
-      objetivo: u.nombre,
-      motivo: motivo || "—",
-      fecha: fecha
-    });
-  }
+  gestorEventos.notificar({ tipo: "verificacion", titulo: cfg[0], detalle: cfg[1], leida: false, hora: "Ahora", destino: rol });
+  gestorEventos.registrarAccionAdmin({ accion: cfg[2], objetivo: u.nombre, motivo: motivo || "—", fecha: fecha });
   saveState();
   renderAllBlocks();
   return true;
@@ -823,6 +974,7 @@ function bloqueA_registrar(esSocial, proveedor) {
   const alias = ident.includes("@") ? ident.split("@")[0].replace(/[^a-zA-Z0-9._]/g, "") : ident;
   const claveHash = esSocial ? bloqueA_hash(Math.random().toString(36)) : bloqueA_hash(f.clave);
   DEUNA_STATE.usuarios.cuenta_nueva = Object.assign({}, DEUNA_STATE.usuarios.cuenta_nueva, {
+    id: "u" + Date.now().toString(36) + Math.floor(Math.random() * 1000),
     nombre: bloqueA_nombreDesde(ident),
     email: ident.includes("@") ? ident : "",
     alias: alias,
@@ -1007,15 +1159,7 @@ function bloqueA_enviarDni() {
   };
   u.motivoRechazo = "";
   u.auditoria = null;
-  DEUNA_STATE.notificaciones.unshift({
-    id: "n" + Date.now().toString(36),
-    tipo: "verificacion",
-    titulo: "DNI pendiente de revisión",
-    detalle: u.nombre + " envió las fotos de su DNI",
-    leida: false,
-    hora: "Ahora",
-    destino: "administrador"
-  });
+  gestorEventos.notificar({ tipo: "verificacion", titulo: "DNI pendiente de revisión", detalle: u.nombre + " envió las fotos de su DNI", leida: false, hora: "Ahora", destino: "administrador" });
   bloqueA_ui.errores = {};
   saveState();
   renderAllBlocks();
@@ -1028,8 +1172,10 @@ function bloqueA_chipEstado(est) {
     verificada: [ "shield_person", "Identidad verificada", "bg-surface-container text-tertiary" ],
     pendiente: [ "hourglass_empty", "Verificación pendiente", "bg-primary-fixed text-on-primary-fixed" ],
     rechazada: [ "error", "Verificación rechazada", "bg-error-container text-on-error-container" ],
-    suspendida: [ "block", "Cuenta suspendida", "bg-inverse-surface text-inverse-on-surface" ]
+    suspendida: [ "block", "Cuenta suspendida", "bg-inverse-surface text-inverse-on-surface" ],
+    eliminada: [ "block", "Cuenta eliminada", "bg-surface-container-high text-on-surface-variant" ]
   }[est];
+  if (!m) return `<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant bloqueA-lsm !font-bold">${bloqueA_ic("block", 14)}<span>Estado desconocido</span></div>`;
   return `<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${m[2]} bloqueA-lsm !font-bold">${bloqueA_ic(m[0], 14)}<span>${m[1]}</span></div>`;
 }
 
@@ -1074,13 +1220,15 @@ function bloqueA_htmlPerfil(u) {
     verificada: [ "Validado ✓", "DNI aprobado · fotos eliminadas" ],
     pendiente: [ "Pendiente", u.dni.enviado ? "Revisión en curso (hasta 24 h)" : "Falta cargar las fotos del DNI" ],
     rechazada: [ "Rechazada", "Volvé a cargar las fotos" ],
-    suspendida: [ "Suspendida", "Cuenta no habilitada para operar" ]
+    suspendida: [ "Suspendida", "Cuenta no habilitada para operar" ],
+    eliminada: [ "Eliminada", "Cuenta eliminada por el administrador" ]
   }[u.estado];
   const esOfe = u.modoOperacion === "oferente";
   const aviso = !pub && u.estado !== "verificada" ? `\n    <div class="${u.estado === "pendiente" ? "bg-primary-fixed text-on-primary-fixed" : "bg-error-container text-on-error-container"} rounded-2xl p-4 mb-4 flex items-start gap-3 shadow-sm">\n      <div class="w-9 h-9 rounded-xl bg-surface-container-lowest/60 flex items-center justify-center shrink-0">${bloqueA_ic(u.estado === "pendiente" ? "hourglass_empty" : u.estado === "rechazada" ? "error" : "block", 20)}</div>\n      <div class="flex-1 min-w-0">\n        <span class="bloqueA-llg !font-bold block">${{
     pendiente: "Cuenta pendiente de verificación",
     rechazada: "Verificación rechazada",
-    suspendida: "Cuenta suspendida"
+    suspendida: "Cuenta suspendida",
+    eliminada: "Cuenta eliminada por el administrador"
   }[u.estado]}</span>\n        <p class="bloqueA-bsm mt-0.5">${u.estado === "suspendida" ? "No podés operar. Contactá a soporte." : "Podés explorar, pero para publicar, mandar ofertas o aceptar contrataciones necesitás verificar tu DNI."}</p>\n        ${u.estado !== "suspendida" ? `<button type="button" data-a="ir" data-p="dni" class="mt-2 px-3 py-1.5 rounded-full bg-primary text-on-primary bloqueA-lmd inline-flex items-center gap-1">${bloqueA_ic("badge", 16)}${u.estado === "rechazada" ? "Volver a cargar el DNI" : u.dni.enviado ? "Ver estado" : "Cargar mi DNI"}</button>` : ""}\n      </div>\n    </div>` : "";
   const modoCard = !pub ? `\n    <div class="bg-surface-container-lowest rounded-2xl p-4 mb-4 shadow-sm flex flex-col gap-2">\n      <div class="flex items-center justify-between">\n        <span class="bloqueA-lsm text-outline uppercase tracking-wider !font-bold">Modo de Operación Actual</span>\n        <span class="bloqueA-lsm text-tertiary-container bg-surface-container-high px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span> En vivo</span>\n      </div>\n      <div class="grid grid-cols-2 gap-2 bg-surface-container-low p-1 rounded-xl" role="group" aria-label="Modo de operación">\n        <button type="button" data-a="modo" data-m="oferente" aria-pressed="${esOfe}" class="py-2.5 px-3 rounded-lg bloqueA-lmd flex items-center justify-center gap-1.5 transition-all ${esOfe ? "bg-surface-container-lowest text-primary shadow-sm !font-bold" : "text-on-surface-variant hover:text-on-surface"}">${bloqueA_ic("handyman", 18, esOfe ? "text-primary" : "")}<span>Oferente</span></button>\n        <button type="button" data-a="modo" data-m="solicitante" aria-pressed="${!esOfe}" class="py-2.5 px-3 rounded-lg bloqueA-lmd flex items-center justify-center gap-1.5 transition-all ${!esOfe ? "bg-surface-container-lowest text-primary shadow-sm !font-bold" : "text-on-surface-variant hover:text-on-surface"}">${bloqueA_ic("shopping_bag", 18, !esOfe ? "text-primary" : "")}<span>Solicitante</span></button>\n      </div>\n      <p class="bloqueA-bsm text-outline flex items-center gap-1.5 pt-0.5">${bloqueA_ic("swap_horiz", 16, "text-tertiary")}<span>${esOfe ? "Como oferente prestás servicios y cobrás el 80% del monto acordado." : "Como solicitante pedís servicios y pagás el monto acordado."} Es la misma cuenta y el mismo perfil.</span></p>\n      ${esOfe && !u.medioCobro ? `<button type="button" data-a="ir" data-p="cobro" class="self-start px-3 py-1.5 rounded-full bg-error-container text-on-error-container bloqueA-lmd flex items-center gap-1">${bloqueA_ic("account_balance_wallet", 16)}Configurar medio de cobro</button>` : ""}\n    </div>` : "";
   const stats = `\n    <div class="grid grid-cols-3 gap-2.5 mb-4">\n      <div class="bg-surface-container-lowest rounded-2xl p-2 py-3 flex flex-col items-center text-center shadow-sm">\n        <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-1.5">${bloqueA_ic("verified", 18)}</div>\n        <span class="bloqueA-hlg !font-extrabold text-on-surface" id="bloqueA_completados">${u.completados}</span>\n        <span class="bloqueA-lsm text-on-surface-variant mt-0.5 leading-tight !font-semibold">Servicios completados</span>\n      </div>\n      <div class="bg-surface-container-lowest rounded-2xl p-2 py-3 flex flex-col items-center text-center shadow-sm">\n        <div class="w-8 h-8 rounded-full bg-secondary-container/10 text-secondary-container flex items-center justify-center mb-1.5">${bloqueA_ic("campaign", 18)}</div>\n        <span class="bloqueA-hlg !font-extrabold text-on-surface">${publicadas.length}</span>\n        <span class="bloqueA-lsm text-on-surface-variant mt-0.5 leading-tight !font-semibold">Publicaciones activas</span>\n      </div>\n      <div class="bg-surface-container-lowest rounded-2xl p-2 py-3 flex flex-col items-center text-center shadow-sm">\n        <div class="w-8 h-8 rounded-full bg-tertiary-container/10 text-tertiary-container flex items-center justify-center mb-1.5">${bloqueA_ic(BLOQUEA_ESTADOS[u.estado].icon, 18)}</div>\n        <span class="bloqueA-hsm !font-extrabold text-tertiary capitalize mt-1">${u.estado}</span>\n        <span class="bloqueA-lsm text-on-surface-variant mt-0.5 leading-tight !font-semibold">Verificación</span>\n      </div>\n    </div>`;
@@ -1605,18 +1753,9 @@ function bloqueB_puedeEditar(pub) {
 }
 
 function bloqueB_notify(titulo, detalle, tipo, destinoUsuarioId) {
-  if (!Array.isArray(DEUNA_STATE.notificaciones)) DEUNA_STATE.notificaciones = [];
   const destino = typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(destinoUsuarioId) : "";
   if (!destino) return;
-  DEUNA_STATE.notificaciones.unshift({
-    id: "nB" + Date.now() + Math.floor(Math.random() * 1e3),
-    tipo: tipo || "publicacion",
-    titulo: titulo,
-    detalle: detalle,
-    leida: false,
-    hora: "Ahora",
-    destino: destino
-  });
+  gestorEventos.notificar({ tipo: tipo || "publicacion", titulo, detalle, leida: false, hora: "Ahora", destino });
 }
 
 function bloqueB_commit() {
@@ -1807,8 +1946,9 @@ const bloqueB_ESTADOS = {
 
 function bloqueB_desgloseHTML(precio, tipo) {
   const monto = Math.round(Number(precio)) || 0;
-  const oferente = Math.round(monto * (1 - bloqueB_TASA_COMISION));
-  const comision = monto - oferente;
+  const comisionCobro = new ComisionPlataforma(new CobroBase(monto), 0.20);
+  const oferente = comisionCobro.montoOferente();
+  const comision = comisionCobro.monto();
   const quien = tipo === "solicitado" ? "Pagás " + bloqueB_money(monto) + " al aceptar una oferta. " : "El solicitante paga " + bloqueB_money(monto) + ". ";
   return quien + "El oferente recibe <strong>" + bloqueB_money(oferente) + "</strong> (80%) y DeUnaAPP retiene " + bloqueB_money(comision) + " (20%).";
 }
@@ -2042,18 +2182,9 @@ function bloqueC_autorVisible(p) {
 }
 
 function bloqueC_notify(titulo, detalle, tipo, destinoUsuarioId) {
-  if (!Array.isArray(DEUNA_STATE.notificaciones)) DEUNA_STATE.notificaciones = [];
   const destino = typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(destinoUsuarioId) : "";
   if (!destino) return;
-  DEUNA_STATE.notificaciones.unshift({
-    id: "nC" + Date.now() + Math.floor(Math.random() * 1e3),
-    tipo: tipo || "oferta",
-    titulo: titulo,
-    detalle: detalle,
-    leida: false,
-    hora: "Ahora",
-    destino: destino
-  });
+  gestorEventos.notificar({ tipo: tipo || "oferta", titulo, detalle, leida: false, hora: "Ahora", destino });
 }
 
 function bloqueC_commit() {
@@ -2177,7 +2308,8 @@ function bloqueC_abrirOferta(pubId) {
   bloqueC_ui.draft = {
     monto: String(pub.precio),
     fecha: bloqueC_fechaPorDefecto(),
-    mensaje: ""
+    mensaje: "",
+    ubicacion: pub.ubicacion || ""
   };
   bloqueC_ui.errores = [];
   bloqueC_render();
@@ -2206,6 +2338,7 @@ function bloqueC_enviarOferta() {
     return;
   }
   const monto = Math.round(Number(d.monto));
+  if (String(d.ubicacion || "").trim()) pub.ubicacion = String(d.ubicacion).trim();
   DEUNA_STATE.ofertas.unshift({
     id: "of" + Date.now(),
     pubId: pub.id,
@@ -2346,13 +2479,24 @@ function bloqueC_ofertaFormHTML() {
   const autor = bloqueC_usuarioPorId(pub.autorId);
   const campo = "w-full rounded-xl bg-surface-container-low border border-outline-variant/60 px-3 py-2 text-sm";
   const errores = bloqueC_ui.errores.length ? `<div id="bloqueC_errores" class="rounded-xl bg-error-container text-on-error-container p-3 text-xs">\n        <ul class="list-disc pl-4">${bloqueC_ui.errores.map(e => `<li>${bloqueC_esc(e)}</li>`).join("")}</ul></div>` : "";
-  return `\n  <form id="bloqueC_ofertaForm" class="flex flex-col gap-3" onsubmit="return false">\n    <button type="button" data-bloque-c-action="volver-oferta" class="self-start text-xs font-bold text-primary">← Volver a la publicación</button>\n    <div class="rounded-xl bg-surface-container p-3">\n      <p class="text-[11px] font-bold uppercase text-on-surface-variant">Estás ofertando por</p>\n      <p class="text-sm font-bold">${bloqueC_esc(pub.titulo)}</p>\n      <p class="text-xs text-on-surface-variant">${bloqueC_esc(autor ? autor.nombre : "Usuario")} · precio publicado ${bloqueC_money(pub.precio)}</p>\n    </div>\n    ${errores}\n    <div>\n      <label class="text-xs font-bold" for="bloqueC_monto">Monto de tu oferta (ARS)</label>\n      <input id="bloqueC_monto" data-bloque-c-campo="monto" type="number" min="1" step="100" inputmode="numeric"\n        class="${campo} mt-1" value="${bloqueC_esc(d.monto)}" />\n      <p id="bloqueC_desglose" class="text-[11px] text-on-surface-variant mt-1">${bloqueC_desgloseHTML(d.monto)}</p>\n    </div>\n    <div>\n      <label class="text-xs font-bold" for="bloqueC_fecha">Fecha y hora tentativa</label>\n      <input id="bloqueC_fecha" data-bloque-c-campo="fecha" type="datetime-local" class="${campo} mt-1" value="${bloqueC_esc(d.fecha)}" />\n    </div>\n    <div>\n      <label class="text-xs font-bold" for="bloqueC_mensaje">Mensaje (opcional)</label>\n      <textarea id="bloqueC_mensaje" data-bloque-c-campo="mensaje" rows="3" maxlength="280" class="${campo} mt-1"\n        placeholder="Contale por qué te interesa y cómo lo imaginás.">${bloqueC_esc(d.mensaje)}</textarea>\n    </div>\n    <p class="text-[11px] text-on-surface-variant">No se cobra nada ahora: el pago se hace cuando acepten tu oferta y queda retenido hasta que ambos confirmen. Si no responden, vence a las 72 h.</p>\n    <button type="button" id="bloqueC_btnEnviarOferta" data-bloque-c-action="enviar-oferta"\n      class="h-11 rounded-xl bg-primary text-on-primary text-sm font-bold">Mandar oferta</button>\n  </form>`;
+  return `\n  <form id="bloqueC_ofertaForm" class="flex flex-col gap-3" onsubmit="return false">\n    <button type="button" data-bloque-c-action="volver-oferta" class="self-start text-xs font-bold text-primary">← Volver a la publicación</button>\n    <div class="rounded-xl bg-surface-container p-3">\n      <p class="text-[11px] font-bold uppercase text-on-surface-variant">Estás ofertando por</p>\n      <p class="text-sm font-bold">${bloqueC_esc(pub.titulo)}</p>\n      <p class="text-xs text-on-surface-variant">${bloqueC_esc(autor ? autor.nombre : "Usuario")} · precio publicado ${bloqueC_money(pub.precio)}</p>\n    </div>\n    ${errores}\n    <div>\n      <label class="text-xs font-bold" for="bloqueC_monto">Monto de tu oferta (ARS)</label>\n      <input id="bloqueC_monto" data-bloque-c-campo="monto" type="number" min="1" step="100" inputmode="numeric"\n        class="${campo} mt-1" value="${bloqueC_esc(d.monto)}" />\n      <p id="bloqueC_desglose" class="text-[11px] text-on-surface-variant mt-1">${bloqueC_desgloseHTML(d.monto)}</p>\n    </div>\n    <div>\n      <label class="text-xs font-bold" for="bloqueC_fecha">Fecha y hora tentativa</label>\n      <input id="bloqueC_fecha" data-bloque-c-campo="fecha" type="datetime-local" class="${campo} mt-1" value="${bloqueC_esc(d.fecha)}" />\n    </div>\n    <div>\n      <label class="text-xs font-bold" for="bloqueC_mensaje">Mensaje (opcional)</label>\n      <textarea id="bloqueC_mensaje" data-bloque-c-campo="mensaje" rows="3" maxlength="280" class="${campo} mt-1"\n        placeholder="Contale por qué te interesa y cómo lo imaginás.">${bloqueC_esc(d.mensaje)}</textarea>\n    </div>\n    <div>
+      <label class="text-xs font-bold" for="bloqueC_ubicacion">Ubicación (GPS o manual)</label>
+      <div class="flex gap-2">
+        <button type="button" id="bloqueC_btnUbicacion" data-bloque-c-action="usar-ubicacion"
+          class="h-10 px-2 rounded-xl bg-surface-container text-xs font-bold">Usar mi ubicación</button>
+        <input id="bloqueC_ubicacion" data-bloque-c-campo="ubicacion" type="text" inputmode="text"
+          class="${campo} flex-1" placeholder="Ej: Godoy Cruz, Mendoza" />
+      </div>
+    </div>
+    <p class="text-[11px] text-on-surface-variant">No se cobra nada ahora: el pago se hace cuando acepten tu oferta y queda retenido hasta que ambos confirmen. Si no responden, vence a las 72 h.</p>\n    <button type="button" id="bloqueC_btnEnviarOferta" data-bloque-c-action="enviar-oferta"\n      class="h-11 rounded-xl bg-primary text-on-primary text-sm font-bold">Mandar oferta</button>\n  </form>`;
 }
 
 function bloqueC_desgloseHTML(monto) {
   const total = Math.round(Number(monto)) || 0;
-  const oferente = Math.round(total * .8);
-  return "Si la aceptan: el oferente recibe <strong>" + bloqueC_money(oferente) + "</strong> (80%) y DeUnaAPP retiene " + bloqueC_money(total - oferente) + " (20%).";
+  const comisionCobro = new ComisionPlataforma(new CobroBase(total), 0.20);
+  const oferente = comisionCobro.montoOferente();
+  const comision = comisionCobro.monto();
+  return "Si la aceptan: el oferente recibe <strong>" + bloqueC_money(oferente) + "</strong> (80%) y DeUnaAPP retiene " + bloqueC_money(comision) + " (20%).";
 }
 
 function bloqueC_explorarPanelHTML() {
@@ -2427,6 +2571,26 @@ function bloqueC_bandejaHTML() {
   return aviso + ofertas.map(o => bloqueC_ofertaCardHTML(o, vista)).join("");
 }
 
+function bloqueC_usarUbicacion() {
+  if (!bloqueC_ui.ofertaPubId) return;
+  const pub = bloqueC_buscarPub(bloqueC_ui.ofertaPubId);
+  if (!pub) return;
+  const usar = () => {
+    pub.ubicacion = "GPS simulada (" + (Math.round(Math.random() * 90) + 10) + ".0, " + (Math.round(Math.random() * 90) + 10) + ".0) km";
+    saveState();
+    renderAllBlocks();
+    showToast("Ubicación GPS simulada capturada");
+  };
+  if (navigator.geolocation && navigator.geolocation.getCurrentPosition) {
+    navigator.geolocation.getCurrentPosition(usar, () => { pub.ubicacion = "Ubicación GPS simulada"; saveState(); renderAllBlocks(); showToast("Ubicación GPS simulada (fallback)"); });
+  } else {
+    pub.ubicacion = "Ubicación GPS simulada";
+    saveState();
+    renderAllBlocks();
+    showToast("Ubicación GPS simulada");
+  }
+}
+
 function bloqueC_onClick(ev) {
   const boton = ev.target.closest("[data-bloque-c-action]");
   if (!boton) return;
@@ -2445,7 +2609,7 @@ function bloqueC_onClick(ev) {
     bloqueC_ui.ofertaPubId = null;
     bloqueC_ui.errores = [];
     bloqueC_render();
-  } else if (accion === "enviar-oferta") bloqueC_enviarOferta(); else if (accion === "ampliar-radio") bloqueC_ampliarRadio(); else if (accion === "reiniciar-descartes") bloqueC_reiniciarDescartes(); else if (accion === "reportar") bloqueC_reportar(id); else if (accion === "bandeja") {
+  } else if (accion === "enviar-oferta") bloqueC_enviarOferta(); else if (accion === "ampliar-radio") bloqueC_ampliarRadio(); else if (accion === "reiniciar-descartes") bloqueC_reiniciarDescartes(); else if (accion === "reportar") bloqueC_reportar(id); else if (accion === "usar-ubicacion") bloqueC_usarUbicacion(); else if (accion === "bandeja") {
     bloqueC_ui.bandeja = valor;
     bloqueC_render();
   } else if (accion === "aceptar") bloqueC_aceptar(id); else if (accion === "rechazar") bloqueC_rechazar(id); else if (accion === "ir-contratacion") bloqueC_irAContratacion();
@@ -2603,20 +2767,11 @@ function bloqueD_generarNumero(contratacion) {
 }
 
 function bloqueD_notify(titulo, detalle, tipo, destinos) {
-  if (!Array.isArray(DEUNA_STATE.notificaciones)) DEUNA_STATE.notificaciones = [];
   const ids = Array.isArray(destinos) ? destinos : [ destinos ];
   ids.forEach((usuarioId, indice) => {
     const destino = typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(usuarioId) : "";
     if (!destino) return;
-    DEUNA_STATE.notificaciones.unshift({
-      id: "nD" + Date.now() + indice,
-      tipo: tipo || "servicio",
-      titulo: titulo,
-      detalle: detalle,
-      leida: false,
-      hora: "Ahora",
-      destino: destino
-    });
+    gestorEventos.notificar({ tipo: tipo || "servicio", titulo, detalle, leida: false, hora: "Ahora", destino });
   });
 }
 
@@ -2642,8 +2797,9 @@ function bloqueD_normalize(c) {
   c.oferenteId = c.oferenteId || oferenteOrigen || DEUNA_STATE.usuarios.oferente && DEUNA_STATE.usuarios.oferente.id || "";
   const monto = Number(c.monto != null ? c.monto : c.montoAcordado != null ? c.montoAcordado : c.total);
   c.monto = Number.isFinite(monto) && monto > 0 ? monto : publicacion ? Number(publicacion.precio) || 0 : 0;
-  c.comision = Math.round(c.monto * .2);
-  c.montoOferente = c.monto - c.comision;
+  const comisionCobro = new ComisionPlataforma(new CobroBase(c.monto), 0.20);
+  c.comision = comisionCobro.monto();
+  c.montoOferente = comisionCobro.montoOferente();
   c.estadoPago = [ "pendiente", "retenido", "liberado", "reembolsado" ].indexOf(c.estadoPago) !== -1 ? c.estadoPago : c.estadoPago === "pagado" ? "retenido" : "pendiente";
   c.estadoServicio = c.estadoServicio || (c.estadoPago === "liberado" ? "completado" : "pendiente");
   c.fechaTentativa = c.fechaTentativa || oferta && oferta.fechaTentativa || "";
@@ -2807,6 +2963,7 @@ function bloqueD_syncReclamo(c) {
     c.montoReembolsado = m;
     c.estadoPago = "reembolsado";
     c.estadoServicio = "completado";
+    if (!c.liquidado) bloqueD_sumarCompletados(c);
     c.liquidado = true;
   } else {
     c.montoReembolsado = 0;
@@ -2825,7 +2982,7 @@ function bloqueD_resolucionHTML(c) {
   const motivo = c.motivoResolucion || r && r.motivoAdmin || "";
   const motivoHTML = motivo ? '<span class="block font-normal mt-1">Motivo del administrador: ' + bloqueD_esc(motivo) + "</span>" : "";
   const monto = c.montoReembolsado || r && Number(r.montoReembolsado) || 0;
-  const texto = res === "parcial" ? "Reembolso parcial: se devolvieron " + bloqueD_money(monto) + " de " + bloqueD_money(c.monto) + " al solicitante." : res === "total" ? "Reclamo resuelto a favor del solicitante: reembolso total de " + bloqueD_money(c.monto) + "." : "Reclamo rechazado por el administrador: el pago se liberó al oferente.";
+  const texto = res === "parcial" ? "Reembolso parcial: se devolvieron " + bloqueD_money(monto) + " de " + bloqueD_money(c.monto) + " al solicitante (comisión devuelta: " + bloqueD_money(Math.round(monto * 0.2)) + ")." : res === "total" ? "Reclamo resuelto a favor del solicitante: reembolso total de " + bloqueD_money(c.monto) + "." : "Reclamo rechazado por el administrador: el pago se liberó al oferente.";
   const clase = res === "rechazo" ? "bg-surface-container-high text-on-surface" : "bg-error-container text-on-error-container";
   return `<div class="rounded-xl ${clase} p-3 text-xs font-bold">${bloqueD_esc(texto)}${motivoHTML}</div>`;
 }
@@ -2955,6 +3112,14 @@ function bloqueD_onClick(event) {
       return;
     }
     if (c.estadoPago !== "pendiente") return;
+    if (simulacionPagoFalla) {
+      showToast("Pago rechazado por la pasarela (simulación)");
+      return;
+    }
+    const comision = new ComisionPlataforma(new CobroBase(c.monto), 0.20);
+    c.comision = comision.monto();
+    c.montoOferente = comision.montoOferente();
+    const retencion = pagoServicio.retener(c);
     c.estadoPago = "retenido";
     c.estadoServicio = "pendiente";
     c.comprobante = {
@@ -3020,6 +3185,8 @@ function bloqueD_onClick(event) {
     bloqueD_ui.chatDraft = "";
     bloqueD_ui.esperando = true;
     bloqueD_commit();
+    const destinatarioId = party === "oferente" ? c.solicitanteId : c.oferenteId;
+    bloqueD_notify("Nuevo mensaje", texto, "chat", destinatarioId);
     const id = c.id;
     setTimeout(() => {
       const destino = (DEUNA_STATE.contrataciones || []).find(x => x.id === id);
@@ -3153,7 +3320,7 @@ function bloqueD_onClick(event) {
     DEUNA_STATE.reclamos.push(reclamo);
     c.conReclamo = true;
     c.reclamoId = reclamo.id;
-    bloqueD_notify("Nuevo reclamo de reembolso", reclamo.motivo + " · " + bloqueD_money(c.monto), "reclamo", currentUser ? currentUser.id : "admin");
+    bloqueD_notify("Nuevo reclamo de reembolso", reclamo.motivo + " · " + bloqueD_money(c.monto), "reclamo", DEUNA_STATE.usuarios.administrador ? DEUNA_STATE.usuarios.administrador.id : "admin");
     bloqueD_ui.disputeAbierto = false;
     bloqueD_ui.disputeDetalle = "";
     bloqueD_ui.disputeArchivo = "";
@@ -3284,13 +3451,7 @@ function bloqueE_usuarioPorId(id) {
 }
 
 function bloqueE_registrarHistorial(accion, objetivo, motivo) {
-  DEUNA_STATE.historialAdmin.unshift({
-    id: "hE" + Date.now(),
-    accion: accion,
-    objetivo: objetivo,
-    motivo: motivo || "—",
-    fecha: bloqueE_ahora()
-  });
+  gestorEventos.registrarAccionAdmin({ accion, objetivo, motivo, fecha: bloqueE_ahora() });
 }
 
 function bloqueE_categoria(n) {
@@ -3396,15 +3557,7 @@ function bloqueE_reportar() {
   const reportes = DEUNA_STATE.reportes.filter(r => r.objetivoId === targetId && r.estado === "abierto");
   const distintos = new Set(reportes.map(r => r.reportanteId)).size;
   if (distintos >= 3) {
-    DEUNA_STATE.notificaciones.unshift({
-      id: "nE" + Date.now(),
-      tipo: "reclamo",
-      titulo: "Cuenta con 3+ reportes",
-      detalle: "La cuenta " + (bloqueE_usuarioPorId(targetId)?.nombre || targetId) + " superó el umbral de reportes distintos.",
-      leida: false,
-      hora: "Ahora",
-      destino: "administrador"
-    });
+    gestorEventos.notificar({ tipo: "reclamo", titulo: "Cuenta con 3+ reportes", detalle: "La cuenta " + (bloqueE_usuarioPorId(targetId)?.nombre || targetId) + " superó el umbral de reportes distintos.", leida: false, hora: "Ahora", destino: "administrador" });
   }
   bloqueE_ui.reportModal = false;
   bloqueE_commit("Reporte enviado al administrador");
@@ -3427,15 +3580,7 @@ function bloqueE_bloquear(targetId) {
   bloqueE_ui.reportModal = false;
   const destinoBloqueado = Object.keys(DEUNA_STATE.usuarios || {}).find(rol => DEUNA_STATE.usuarios[rol].id === targetId);
   if (destinoBloqueado) {
-    DEUNA_STATE.notificaciones.unshift({
-      id: "nEB" + Date.now(),
-      tipo: "bloqueo",
-      titulo: "Cuenta bloqueada",
-      detalle: "Alguien te bloqueó en DeUnaAPP.",
-      leida: false,
-      hora: "Ahora",
-      destino: destinoBloqueado
-    });
+    gestorEventos.notificar({ tipo: "bloqueo", titulo: "Cuenta bloqueada", detalle: "Alguien te bloqueó en DeUnaAPP.", leida: false, hora: "Ahora", destino: destinoBloqueado });
   }
   bloqueE_commit("Cuenta bloqueada: dejará de verse en publicaciones");
 }
@@ -3492,17 +3637,14 @@ function bloqueE_resolverPublicacion(id, accion) {
   if (accion === "aprobar") pub.estado = "publicada"; else pub.estado = "rechazada";
   const autor = DEUNA_STATE.usuarios && Object.values(DEUNA_STATE.usuarios).find(u => u.id === pub.autorId);
   bloqueE_registrarHistorial(accion === "aprobar" ? "Aprobación publicación" : "Rechazo publicación", pub.titulo, motivo || "—");
-  if (Array.isArray(DEUNA_STATE.notificaciones)) {
-    DEUNA_STATE.notificaciones.unshift({
-      id: "nEP" + Date.now(),
-      tipo: "publicacion",
-      titulo: accion === "aprobar" ? "Publicación aprobada" : "Publicación rechazada",
-      detalle: '"' + pub.titulo + '": ' + motivo,
-      leida: false,
-      hora: "Ahora",
-      destino: autor ? typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(autor.id) : "" : ""
-    });
-  }
+  gestorEventos.notificar({
+    tipo: "publicacion",
+    titulo: accion === "aprobar" ? "Publicación aprobada" : "Publicación rechazada",
+    detalle: '"' + pub.titulo + '": ' + motivo,
+    leida: false,
+    hora: "Ahora",
+    destino: autor ? (typeof deunaRolDeUsuarioId === "function" ? deunaRolDeUsuarioId(autor.id) : "") : ""
+  });
   bloqueE_commit(accion === "aprobar" ? "Publicación aprobada" : "Publicación rechazada");
 }
 
@@ -3549,15 +3691,7 @@ function bloqueE_suspender(id) {
   if (u) u.estado = "suspendida";
   bloqueE_registrarHistorial("Suspensión de cuenta", u?.nombre || id, "Reincidencia reportada");
   const destino = Object.keys(DEUNA_STATE.usuarios || {}).find(rol => DEUNA_STATE.usuarios[rol].id === id);
-  DEUNA_STATE.notificaciones.unshift({
-    id: "nES" + Date.now(),
-    tipo: "suspension",
-    titulo: "Cuenta suspendida",
-    detalle: "Tu cuenta fue suspendida por el administrador.",
-    leida: false,
-    hora: "Ahora",
-    destino: destino || ""
-  });
+  gestorEventos.notificar({ tipo: "suspension", titulo: "Cuenta suspendida", detalle: "Tu cuenta fue suspendida por el administrador.", leida: false, hora: "Ahora", destino: destino || "" });
   bloqueE_commit("Cuenta suspendida");
 }
 
@@ -3567,15 +3701,7 @@ function bloqueE_eliminarCuenta(id) {
   const destino = entrada ? entrada[0] : "";
   if (entrada) entrada[1].estado = "eliminada";
   bloqueE_registrarHistorial("Eliminación de cuenta", entrada?.[1]?.nombre || id, "Decisión administrativa");
-  DEUNA_STATE.notificaciones.unshift({
-    id: "nEE" + Date.now(),
-    tipo: "suspension",
-    titulo: "Cuenta eliminada",
-    detalle: "Tu cuenta fue eliminada por el administrador.",
-    leida: false,
-    hora: "Ahora",
-    destino: destino || ""
-  });
+  gestorEventos.notificar({ tipo: "suspension", titulo: "Cuenta eliminada", detalle: "Tu cuenta fue eliminada por el administrador.", leida: false, hora: "Ahora", destino: destino || "" });
   bloqueE_commit("Cuenta eliminada");
 }
 
@@ -3599,8 +3725,7 @@ function bloqueE_resolverReclamo(id, resolucion) {
   const contratacion = (DEUNA_STATE.contrataciones || []).find(c => c.reclamoId === id);
   if (contratacion) contratacion.conReclamo = false;
   bloqueE_registrarHistorial(resolucion === "rechazo" ? "Rechazo de reclamo" : "Resolución de reclamo", reclamo.titulo || reclamo.id, motivo);
-  DEUNA_STATE.notificaciones.unshift({
-    id: "nER" + Date.now(),
+  gestorEventos.notificar({
     tipo: "reclamo",
     titulo: "Reclamo " + (resolucion === "rechazo" ? "rechazado" : "resuelto"),
     detalle: motivo,

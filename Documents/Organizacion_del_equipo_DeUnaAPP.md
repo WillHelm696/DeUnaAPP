@@ -39,7 +39,7 @@ Este documento consolida la organización del equipo durante la ejecución del p
 | :--- | :--- | :--- | :--- |
 | **28/11** | Primer prototipo V1, alineación del DR v1.1 al Plan v3.1, eliminación de SRS obsoleto, organización de pantallas Stitch en `Prototype/screens/`, creación de base modular (`Prototype/index.html` + `GUIA-TRABAJO.md`) | William Miranda, Mateo Luján | `743a306`, `ec3304d`, `71bad34`, `606a94d`, `223a2ff`, `38fbe77` |
 | **29/11** | Entrega de los 5 bloques funcionales (`bloqueA` a `bloqueE`), diagramas de clases y patrones (`.mmd`), diagramas de user flow (`.png`/`.pdf`), primera integración de bloques A–E y documento de devolución al Simulador | Arianly Vargas, Lisandro Sergio, Mateo Luján, William Miranda, Gimena Alarcón | `2dbfb9a`, `0b983dc`, `69c39b4`, `7674bca`, `6abdc12`, `ef67d35`, `e3793cf`, `9da76d`, `ae167b0`, `32d107d`, `f73cedf` |
-| **30/11** | `index.html` único y 100% autocontenido (sin internet), capa de patrones (Observer, Decorator, DI), guía de código para el equipo, corrección de hallazgos H1–H12 (Observer sin bucle, modal de reporte global, regla de 3 reportes, reembolso parcial, +24h, swipe RF-14, accesibilidad) | Mateo Luján | `feff359`, `5d4ac0f`, `63f4894`, `2670c85`, `48e2db7`, `4e9b7ca` |
+| **30/11** | `index.html` único y 100% autocontenido (sin internet), capa de patrones (Observer, Decorator, DI), corrección de hallazgos H1–H12 (Observer sin bucle, modal de reporte global, regla de 3 reportes, reembolso parcial, +24h, swipe RF-14, accesibilidad), ampliación de semilla de datos (`v3`) y actualización de `EXPLICACION-DEL-CODIGO.md` | Mateo Luján | `feff359`, `5d4ac0f`, `63f4894`, `2670c85`, `48e2db7`, `4e9b7ca`, `7d3f46d`, `262e3ab` |
 
 ---
 
@@ -100,7 +100,7 @@ Este documento consolida la organización del equipo durante la ejecución del p
 
 | Riesgo | Mitigación definida | Estado / Qué pasó |
 | :--- | :--- | :--- |
-| **Prototipo solo front (datos en navegador)** | Llevar `Prototype/index.html` local + copia en GitHub + botón *"Reiniciar datos de ejemplo"* | Resuelto: persistencia versionada (`v2`) con `try/catch` ante almacenamiento bloqueado y botón de reinicio en Panel Demo |
+| **Prototipo solo front (datos en navegador)** | Llevar `Prototype/index.html` local + copia en GitHub + botón *"Reiniciar datos de ejemplo"* | Resuelto: persistencia versionada (`v3`) con `try/catch` ante almacenamiento bloqueado, semilla completa (8 usuarios, 12 publicaciones, 5 ofertas, 3 contrataciones, reclamo, reportes) y botón de reinicio en Panel Demo |
 | **Un solo HTML entre 5 personas** | Desarrollo separado en `bloqueA`–`bloqueE` y ensamblado único | Resuelto: todos los bloques fueron integrados en `Prototype/index.html` (`32d107d`, `feff359`) |
 | **Carga de Lisandro (Bloques B y C + diagramas)** | Monitorear en punto de control | Cumplido: entregó diagramas de clases/patrones (`6abdc12`, `ef67d35`) y Bloques B y C (`e3793cf`, `9da76d`) el 29/11 |
 | **Pagos reales con Mercado Pago (`RF-26`)** | Simular pasarela en el MVP mediante patrón Inyección de Dependencias (`PasarelaPago` → `PasarelaSimulada`) | Declarado como etapa posterior en DR y diagrama de patrones |
@@ -112,7 +112,7 @@ Este documento consolida la organización del equipo durante la ejecución del p
 
 | Ronda | Fecha | Versión mostrada | Devoluciones principales | Cambios pedidos | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | 30/11/2026 | `Prototype/index.html` (con correcciones H1–H12, commit `4e9b7ca`) | *En proceso de envío; esperando feedback del cliente* | *Pendiente de respuesta* | **En curso** |
+| **1** | 30/11/2026 | `Prototype/index.html` (con correcciones H1–H12 y semilla `v3`, commit `262e3ab`) | *En proceso de envío; esperando feedback del cliente* | *Pendiente de respuesta* | **En curso** |
 
 ---
 
@@ -129,7 +129,7 @@ Este documento consolida la organización del equipo durante la ejecución del p
 ## 10. Cierre, recortes y preparación para la EGI
 
 - **Punto de control del lunes 30/11:**
-  - **Listo y verificado:** Prototipo unificado en `Prototype/index.html` funcionando 100% sin internet, flujos completos de los 5 bloques, capa de patrones (Observer, Decorator, DI), swipe en Explorar (`RF-14`), correcciones H1–H12.
+  - **Listo y verificado:** Prototipo unificado en `Prototype/index.html` funcionando 100% sin internet, flujos completos de los 5 bloques, capa de patrones (Observer, Decorator, DI), swipe en Explorar (`RF-14`), correcciones H1–H12, semilla completa `v3` para probar todas las funcionalidades/colas admin y documentación técnica (`Prototype/EXPLICACION-DEL-CODIGO.md`) actualizada.
   - **Recortado / declarado como alcance futuro:**
     - Integración real con Mercado Pago (`RF-26`, reemplazada por `PasarelaSimulada`).
     - GPS real en dispositivo (`RF-33`, reemplazada por ubicación simulada).

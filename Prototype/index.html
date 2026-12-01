@@ -173,8 +173,8 @@
   </nav>
   <div id="bloqueE_modal-root"></div>
   <script>
-const STATE_VERSION = 2;
-const STORAGE_KEY = "deunaapp_prototype_state_v2";
+const STATE_VERSION = 3;
+const STORAGE_KEY = "deunaapp_prototype_state_v3";
 const ESTADO_CUENTA_LABELS = { pendiente: "Sin verificar", verificada: "Verificada", rechazada: "Rechazada", suspendida: "Suspendida" };
 const ROL_LABELS = { solicitante: "Solicitante (Lucía)", oferente: "Oferente (Tomás)", administrador: "Administrador único", cuenta_nueva: "Cuenta nueva" };
 
@@ -213,6 +213,40 @@ const DEFAULT_STATE = {
       mayor18: true,
       completados: 0,
       medioCobro: ""
+    },
+    extra_oferente: {
+      id: "u5",
+      nombre: "Marcos Díaz",
+      estado: "verificada",
+      mayor18: true,
+      completados: 9,
+      medioCobro: "marcos.mza.mp"
+    },
+    extra_dni_1: {
+      id: "u4",
+      nombre: "Sofía Gómez",
+      estado: "pendiente",
+      mayor18: true,
+      completados: 0,
+      medioCobro: "",
+      dni: { enviado: true, enviadoEn: "30/11/2026 09:40" }
+    },
+    extra_dni_2: {
+      id: "u7",
+      nombre: "Valentín Herrera",
+      estado: "pendiente",
+      mayor18: true,
+      completados: 0,
+      medioCobro: "",
+      dni: { enviado: true, enviadoEn: "30/11/2026 11:15" }
+    },
+    extra_reportado: {
+      id: "u6",
+      nombre: "Diego Pereyra",
+      estado: "verificada",
+      mayor18: true,
+      completados: 3,
+      medioCobro: "diego.mza.mp"
     }
   },
   publicaciones: [ {
@@ -260,6 +294,141 @@ const DEFAULT_STATE = {
     disponibilidad: "Sábado 21 h",
     duracionHoras: 4,
     estado: "en_revision"
+  }, {
+    id: "pub4",
+    autorId: "u5",
+    tipo: "ofrecido",
+    titulo: "Fotógrafo urbano en Parque San Martín",
+    descripcion: "Sesión de 40 minutos con 15 fotos editadas entregadas en el día.",
+    precio: 22e3,
+    categoria: "Creatividad y Foto",
+    adultos: false,
+    modalidad: "presencial",
+    ubicacion: "Parque Gral. San Martín, Ciudad",
+    distanciaKm: 3.2,
+    disponibilidad: "Fines de semana 17 a 20 h",
+    duracionHoras: 1,
+    estado: "publicada"
+  }, {
+    id: "pub5",
+    autorId: "u5",
+    tipo: "ofrecido",
+    titulo: "Trámite y fila express en el centro",
+    descripcion: "Hago filas bancarias, retiros de documentación o entregas en mano en microcentro.",
+    precio: 9500,
+    categoria: "Mandados y Traslados",
+    adultos: false,
+    modalidad: "presencial",
+    ubicacion: "Microcentro, Mendoza",
+    distanciaKm: 1.9,
+    disponibilidad: "Lunes a viernes 9 a 14 h",
+    duracionHoras: 2,
+    estado: "publicada"
+  }, {
+    id: "pub6",
+    autorId: "u5",
+    tipo: "ofrecido",
+    titulo: "Asesoría remota para CV y entrevistas",
+    descripcion: "Revisión de currículum, optimización de perfil y simulacro de entrevista por videollamada.",
+    precio: 15e3,
+    categoria: "Otros",
+    adultos: false,
+    modalidad: "remota",
+    ubicacion: "Remoto (online)",
+    distanciaKm: 0,
+    disponibilidad: "Horarios flexibles",
+    duracionHoras: 1,
+    estado: "publicada"
+  }, {
+    id: "pub7",
+    autorId: "u1",
+    tipo: "solicitado",
+    titulo: "Chofer ida y vuelta a bodega en Luján",
+    descripcion: "Busco traslado puntual para 2 personas desde Godoy Cruz hasta Chacras/Luján de Cuyo.",
+    precio: 32e3,
+    categoria: "Mandados y Traslados",
+    adultos: false,
+    modalidad: "presencial",
+    ubicacion: "Luján de Cuyo, Mendoza",
+    distanciaKm: 18.5,
+    disponibilidad: "Domingo 12 a 18 h",
+    duracionHoras: 6,
+    estado: "publicada"
+  }, {
+    id: "pub8",
+    autorId: "u2",
+    tipo: "ofrecido",
+    titulo: "Compañía VIP para evento nocturno (+18)",
+    descripcion: "Acompañamiento formal para fiesta privada nocturna en salón de Chacras (solo mayores verificados).",
+    precio: 35e3,
+    categoria: "Adultos (+18)",
+    adultos: true,
+    modalidad: "presencial",
+    ubicacion: "Chacras de Coria, Mendoza",
+    distanciaKm: 5.1,
+    disponibilidad: "Noches a coordinar",
+    duracionHoras: 4,
+    estado: "publicada"
+  }, {
+    id: "pub9",
+    autorId: "u5",
+    tipo: "ofrecido",
+    titulo: "Show y animación para despedida (+18)",
+    descripcion: "Animación temática con juegos y música para despedida de solteros/as en salón privado.",
+    precio: 40e3,
+    categoria: "Adultos (+18)",
+    adultos: true,
+    modalidad: "presencial",
+    ubicacion: "Maipú, Mendoza",
+    distanciaKm: 7.4,
+    disponibilidad: "Viernes y sábados noche",
+    duracionHoras: 2,
+    estado: "en_revision"
+  }, {
+    id: "pub10",
+    autorId: "u2",
+    tipo: "ofrecido",
+    titulo: "Asador mendocino a domicilio",
+    descripcion: "Preparo fuego, asado completo y guarniciones en tu quincho para hasta 12 personas.",
+    precio: 28e3,
+    categoria: "Comidas y Retos",
+    adultos: false,
+    modalidad: "presencial",
+    ubicacion: "Las Heras, Mendoza",
+    distanciaKm: 6,
+    disponibilidad: "Domingos al mediodía",
+    duracionHoras: 4,
+    estado: "pausada"
+  }, {
+    id: "pub11",
+    autorId: "u1",
+    tipo: "solicitado",
+    titulo: "Animación para cumpleaños infantil",
+    descripcion: "Busco juegos y globología para 10 chicos en salón de Ciudad.",
+    precio: 30e3,
+    categoria: "Fiestas y Eventos",
+    adultos: false,
+    modalidad: "presencial",
+    ubicacion: "Ciudad de Mendoza",
+    distanciaKm: 3,
+    disponibilidad: "Sábado 16 h",
+    duracionHoras: 3,
+    estado: "rechazada"
+  }, {
+    id: "pub12",
+    autorId: "u5",
+    tipo: "ofrecido",
+    titulo: "Edición express de reels para emprendedores",
+    descripcion: "Edito 3 reels verticales con subtítulos dinámicos y música en tendencia.",
+    precio: 16e3,
+    categoria: "Creatividad y Foto",
+    adultos: false,
+    modalidad: "remota",
+    ubicacion: "Remoto (online)",
+    distanciaKm: 0,
+    disponibilidad: "Entrega en 24 h",
+    duracionHoras: 2,
+    estado: "cerrada"
   } ],
   ofertas: [ {
     id: "of1",
@@ -268,10 +437,142 @@ const DEFAULT_STATE = {
     monto: 12e3,
     mensaje: "¿Vamos este viernes al estreno?",
     fechaTentativa: "2026-12-04 20:00",
+    ubicacion: "Palmares Open Mall, Godoy Cruz",
     horasRestantes: 72,
     estado: "pendiente"
+  }, {
+    id: "of2",
+    pubId: "pub7",
+    deUsuarioId: "u5",
+    monto: 30e3,
+    mensaje: "Tengo auto amplio con aire, te llevo y espero sin apuro.",
+    fechaTentativa: "2026-12-06 12:00",
+    ubicacion: "Godoy Cruz centro",
+    horasRestantes: 48,
+    estado: "pendiente"
+  }, {
+    id: "of3",
+    pubId: "pub12",
+    deUsuarioId: "u1",
+    monto: 16e3,
+    mensaje: "Necesito los 3 reels para el lanzamiento de esta semana.",
+    fechaTentativa: "2026-12-03 18:00",
+    ubicacion: "Remoto (online)",
+    horasRestantes: 72,
+    estado: "aceptada"
+  }, {
+    id: "of4",
+    pubId: "pub7",
+    deUsuarioId: "u2",
+    monto: 34e3,
+    mensaje: "Puedo hacer el viaje si cubrimos peajes aparte.",
+    fechaTentativa: "2026-12-06 12:30",
+    ubicacion: "Luján de Cuyo",
+    horasRestantes: 72,
+    estado: "rechazada"
+  }, {
+    id: "of5",
+    pubId: "pub5",
+    deUsuarioId: "u1",
+    monto: 8500,
+    mensaje: "¿Podés retirar una carpeta en Tribunales mañana?",
+    fechaTentativa: "2026-12-01 10:00",
+    ubicacion: "Tribunales, Ciudad",
+    horasRestantes: 0,
+    estado: "vencida"
   } ],
-  contrataciones: [],
+  contrataciones: [ {
+    id: "cont_of3",
+    ofertaId: "of3",
+    publicacionId: "pub12",
+    titulo: "Edición express de reels para emprendedores",
+    solicitanteId: "u1",
+    oferenteId: "u5",
+    monto: 16e3,
+    fechaTentativa: "2026-12-03 18:00",
+    duracionHoras: 2,
+    ubicacion: "Remoto (online)",
+    estadoPago: "retenido",
+    estadoServicio: "pendiente",
+    comprobante: {
+      numero: "#DU-00001-MZA",
+      fecha: "29/11/2026 19:15",
+      medio: "Visa Débito (•••• 4242)"
+    },
+    chat: [ {
+      de: "sistema",
+      texto: "Pago confirmado en custodia ($ 16.000). Chat habilitado.",
+      hora: "19:15",
+      tipo: "sistema"
+    }, {
+      de: "solicitante",
+      texto: "¡Hola Marcos! Te paso el link con los clips para editar.",
+      hora: "19:18",
+      tipo: "texto"
+    }, {
+      de: "oferente",
+      texto: "Recibido Lucía, mañana al mediodía te muestro el primer borrador.",
+      hora: "19:22",
+      tipo: "texto"
+    } ]
+  }, {
+    id: "cont_reclamo_1",
+    ofertaId: "of_hist_rec",
+    publicacionId: "pub4",
+    titulo: "Fotógrafo urbano en Parque San Martín",
+    solicitanteId: "u1",
+    oferenteId: "u5",
+    monto: 22e3,
+    fechaTentativa: "2026-11-28 18:00",
+    duracionHoras: 1,
+    ubicacion: "Portones del Parque, Ciudad",
+    estadoPago: "retenido",
+    estadoServicio: "pendiente",
+    conReclamo: true,
+    reclamoId: "rec1",
+    comprobante: {
+      numero: "#DU-00002-MZA",
+      fecha: "28/11/2026 14:10",
+      medio: "Mastercard Crédito (•••• 8899)"
+    },
+    chat: [ {
+      de: "solicitante",
+      texto: "Estoy en los Portones del Parque hace 30 minutos.",
+      hora: "18:30",
+      tipo: "texto"
+    }, {
+      de: "oferente",
+      texto: "Tuve un pinchazo en la bici, llego 40 min tarde o reprogramamos.",
+      hora: "18:35",
+      tipo: "texto"
+    } ]
+  }, {
+    id: "cont_hist_1",
+    ofertaId: "of_hist_ok",
+    publicacionId: "pub2",
+    titulo: "Probador de comidas raras",
+    solicitanteId: "u5",
+    oferenteId: "u2",
+    monto: 18e3,
+    fechaTentativa: "2026-11-26 17:00",
+    duracionHoras: 2,
+    ubicacion: "Guaymallén, Mendoza",
+    estadoPago: "liberado",
+    estadoServicio: "completado",
+    liquidado: true,
+    confirmaciones: { solicitante: true, oferente: true },
+    comprobante: {
+      numero: "#DU-00003-MZA",
+      fecha: "26/11/2026 15:00",
+      medio: "Visa Débito (•••• 4242)"
+    },
+    chat: [ {
+      de: "sistema",
+      texto: "Ambas partes confirmaron el servicio. Se liberó el 80% al oferente.",
+      hora: "19:05",
+      tipo: "sistema"
+    } ]
+  } ],
   notificaciones: [ {
     id: "n1",
     tipo: "oferta",
@@ -288,19 +589,79 @@ const DEFAULT_STATE = {
     leida: false,
     hora: "Hace 2 h",
     destino: "solicitante"
+  }, {
+    id: "n3",
+    tipo: "oferta",
+    titulo: "Nueva oferta recibida",
+    detalle: "Marcos ofertó $ 30.000 por Chofer ida y vuelta a bodega en Luján",
+    leida: false,
+    hora: "Hace 25 min",
+    destino: "solicitante"
+  }, {
+    id: "n4",
+    tipo: "reclamo",
+    titulo: "Reclamo abierto en mediación",
+    detalle: "Lucía abrió un reclamo sobre Fotógrafo urbano en Parque San Martín (#DU-00002-MZA)",
+    leida: false,
+    hora: "Hace 1 h",
+    destino: "administrador"
+  }, {
+    id: "n5",
+    tipo: "reclamo",
+    titulo: "Cuenta con 3+ reportes",
+    detalle: "La cuenta Diego Pereyra alcanzó 3 reportes de usuarios distintos.",
+    leida: false,
+    hora: "Hace 40 min",
+    destino: "administrador"
+  }, {
+    id: "n6",
+    tipo: "verificacion",
+    titulo: "Completá tu verificación de DNI",
+    detalle: "Cargá el frente y dorso de tu DNI para poder publicar y enviar ofertas.",
+    leida: false,
+    hora: "Hoy",
+    destino: "cuenta_nueva"
   } ],
   reportes: [
-    { id: "rep_seed_1", reportanteId: "u_fict1", reportadoId: "u2", motivo: "Demora reiterada sin aviso", estado: "abierto", fecha: "28/11/2026" },
-    { id: "rep_seed_2", reportanteId: "u_fict2", reportadoId: "u2", motivo: "Cambio de punto de encuentro a último momento", estado: "abierto", fecha: "29/11/2026" }
+    { id: "rep_seed_1", reportanteId: "u_fict1", objetivoId: "u2", motivo: "Demora reiterada sin aviso", estado: "abierto", fecha: "28/11/2026" },
+    { id: "rep_seed_2", reportanteId: "u_fict2", objetivoId: "u2", motivo: "Cambio de punto de encuentro a último momento", estado: "abierto", fecha: "29/11/2026" },
+    { id: "rep_seed_3", reportanteId: "u1", objetivoId: "u6", motivo: "Incumplimiento", comentario: "No respondió el día acordado", estado: "abierto", fecha: "29/11/2026" },
+    { id: "rep_seed_4", reportanteId: "u2", objetivoId: "u6", motivo: "Estafa", comentario: "Pidió adelanto por fuera de la app", estado: "abierto", fecha: "29/11/2026" },
+    { id: "rep_seed_5", reportanteId: "u5", objetivoId: "u6", motivo: "Otro", comentario: "Trato inadecuado en el chat", estado: "abierto", fecha: "30/11/2026" }
   ],
   bloqueos: [],
-  reclamos: [],
+  reclamos: [ {
+    id: "rec1",
+    contratacionId: "cont_reclamo_1",
+    titulo: "Fotógrafo urbano en Parque San Martín",
+    usuarioId: "u1",
+    destino: "solicitante",
+    motivo: "El oferente llegó 40 minutos tarde y no se pudo hacer la sesión con luz natural.",
+    estado: "abierto",
+    fecha: "29/11/2026 19:00",
+    chat: [
+      { de: "Lucía Morales", texto: "Estoy en los Portones del Parque hace 30 minutos." },
+      { de: "Marcos Díaz", texto: "Tuve un pinchazo en la bici, llego 40 min tarde o reprogramamos." }
+    ]
+  } ],
   historialAdmin: [ {
     id: "h1",
     accion: "Aprobación DNI",
     objetivo: "Lucía Morales",
     motivo: "Documento legible y mayor de 18 años",
     fecha: "28/11/2026 18:10"
+  }, {
+    id: "h2",
+    accion: "Aprobación publicación",
+    objetivo: "Compañía VIP para evento nocturno (+18)",
+    motivo: "Categoría Adultos (+18) validada y autor mayor de edad",
+    fecha: "29/11/2026 12:30"
+  }, {
+    id: "h3",
+    accion: "Rechazo publicación",
+    objetivo: "Animación para cumpleaños infantil",
+    motivo: "Falta detallar rango horario y medidas de seguridad en el lugar",
+    fecha: "29/11/2026 16:45"
   } ]
 };
 

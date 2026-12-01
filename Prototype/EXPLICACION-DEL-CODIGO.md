@@ -1,102 +1,99 @@
 # Explicación del código — DeUnaAPP (prototipo en un solo HTML)
 
 > Este documento explica, de forma clara y para todo el equipo, **qué hace el código** de
-> `Prototype/index.html` y **cómo se adapta** a los diagramas de clases/patrones y a los
-> userflows. Es la referencia rápida para entender el comportamiento sin leer todo el archivo.
+> [Prototype/index.html](index.html), **cómo se adapta** a los diagramas de clases/patrones y
+> user flows, y **qué datos de ejemplo** trae precargados para probar todas las funcionalidades.
 
 ---
 
 ## 1. Qué es este archivo
 
-`Prototype/index.html` es el **prototipo funcional completo** del MVP de DeUnaAPP. Contiene:
+`Prototype/index.html` es el **prototipo funcional completo y autocontenido** del MVP de DeUnaAPP:
 
-- HTML de la app (pantallas con contenedores por bloque).
-- CSS (Tailwind inline + tokens).
-- **Un único `<script>`** con toda la lógica.
-
-No usa build, ni frameworks, ni backend. Todo vive en un solo archivo, tal como lo pidió la
-profesora para la entrega.
+- **HTML único** con 5 vistas (`explorar`, `publicar`, `ofertas`, `notificaciones`, `perfil-admin`) y contenedor global de modales (`#bloqueE_modal-root`, `#demo-modal`).
+- **CSS compilado inline** (Tailwind + tokens de diseño) y **fuentes embebidas en Base64** (`Plus Jakarta Sans` y `Material Symbols Outlined`), con `0` URLs externas para funcionar **100% sin internet**.
+- **Un único `<script>`** con el estado compartido (`DEUNA_STATE`), la capa de dominio/patrones y la lógica modular por bloques (`bloqueA_` a `bloqueE_`).
+- Persistencia en `localStorage` bajo la clave versionada `deunaapp_prototype_state_v3` (`STATE_VERSION = 3`) con manejo de errores (`try/catch`) y fusión defensiva con `DEFAULT_STATE`.
 
 ---
 
 ## 2. Mapa del código (qué hace cada bloque)
 
-### Bloque A — Cuenta y verificación
-- Registro / ingreso (simulados).
-- Carga de DNI (fotos frente/dorso, simuladas) → estado `pendiente` / `rechazada` / `verificada`.
-- Perfil único (propio y público), medio de cobro.
-- Estados usan `BLOQUEA_ESTADOS` y mapas de UI (`bloqueA_htmlDni`, `bloqueA_htmlPerfil`).
+### Shell y Panel Demo
+- `loadState()`, `saveState()`, `resetDemoData()`: carga/guarda en `localStorage` y reinicia a la semilla `DEFAULT_STATE`.
+- `navigateTo(viewId)`, `switchRole(role)`, `vistasPermitidas()`, `updateShellUI()`: navegación entre vistas, visibilidad según rol/verificación, radio dinámico en header (`Mendoza · X km`), etiquetas legibles y contador de avisos sin leer.
+- `advanceHours(hours)`:
+  - `+72 h`: vence ofertas `pendiente` → `vencida` y notifica.
+  - `+24 h`: cancela contrataciones impagas (`estadoPago === "pendiente"`), pasa a `cancelada`, reabre la publicación y notifica a ambas partes.
+  - `+48 h`: libera contrataciones `retenido` sin reclamo → `liberado` y suma `+1` completado a ambas partes.
+- `simularPagoFalla(true)`: simula tarjeta rechazada para probar reintentos en la pasarela.
 
-### Bloque B — Publicaciones
-- Crear publicación (con revisión → `en_revision`).
-- Editar / pausar / cancelar ofertas pendientes.
-- Desglose de reparto 80/20.
+### Bloque A — Cuenta y verificación (`bloqueA_*`)
+- Registro e inicio de sesión simulados (`cuenta_nueva`).
+- Carga de DNI (frente y dorso simulados) → `pendiente` / `rechazada` / `verificada`.
+- Al aprobar o rechazar el DNI (`bloqueA_aplicarEstado`), se eliminan las fotos cargadas (`RF-45`, `RNF-03`).
+- Perfil único (vista propia editable y vista pública previa) y configuración de medio de cobro.
 
-### Bloque C — Exploración y ofertas
-- Mazo de tarjetas por radio/filtros.
-- Interés / descarte / ofertas / bandejas / aceptar o rechazar.
-- Ubicación: GPS/manual (simulado) y oferta con ubicación.
+### Bloque B — Publicaciones (`bloqueB_*`)
+- Alta de publicación (`ofrecido` o `solicitado`, `presencial` o `remota`, incluyendo categoría restringida `Adultos (+18)` solo para cuentas verificadas) → entra en `en_revision`.
+- Editar (vuelve a `en_revision`) o pausar: cancela ofertas pendientes y notifica (`RF-22`, `RN-07`).
+- Reanudar publicación pausada y desglose 80/20 en vivo.
 
-### Bloque D — Contratación
-- Pasarela de pago (retención, comprobante, liberación 48 h, reembolso, reclamo).
-- Chat de contratación.
-- Cierre y reembolso.
+### Bloque C — Exploración y ofertas (`bloqueC_*`)
+- Mazo de tarjetas filtrable por tipo, categoría, radio (`5` / `10` / `25` / `50 km`) y solo remotos. Las publicaciones `Adultos (+18)` no se muestran a cuentas sin verificar.
+- **Swipe táctil/puntero (`RF-14`):** arrastrar `#bloqueC_tarjeta` más de `80 px` a la derecha marca *Me interesa* y a la izquierda *Paso*, además de los botones dedicados.
+- Envío de oferta con validación de fecha (`>= ahora`), tope de monto (`LimiteDeMonto`), ubicación propia en `oferta.ubicacion` (sin pisar la de la publicación) y GPS simulado.
+- Bandejas de ofertas *Recibidas* y *Enviadas*, con aceptación (cierra publicación y crea contratación) y rechazo.
 
-### Bloque E — Seguridad y administración
-- Notificaciones, reportes/bloqueos (3 reportes distintos), DNI admin, publicaciones admin, reclamos, historial admin.
+### Bloque D — Contratación (`bloqueD_*`)
+- Selector múltiple (`#bloqueD_selector`) cuando el usuario tiene más de una contratación.
+- Pasarela simulada (Visa `4242` / Mastercard `8899`) con retención en custodia (`80/20`).
+- Comprobante digital con formato único (`#DU-00001-MZA`), copia y descarga.
+- Chat simulado habilitado solo tras el pago, con envío de texto, imagen de ejemplo y ubicación compartida.
+- Cierre con doble conformidad, cancelación de común acuerdo (antes del servicio), apertura de reclamo (congela fondos) y tarjeta **"Resolución del administrador"** con el desglose completo de reembolso total o parcial (`RF-32`).
 
----
-
-## 3. Cómo se organiza la lógica (capa por capa)
-
-1. **Estado**: `DEUNA_STATE` (default + localStorage) — fuente de verdad de la demo.
-2. **Capa de dominio**: clases de enumeraciones y entidades (`EstadoCuenta`, `EstadoPublicacion`,
-   `Notificacion`, etc.).
-3. **Patrones**:
-   - **Observer**: `GestorEventos` → notificador + registro de auditoría.
-   - **Decorator**: `ComisionPlataforma` envuelve `CobroBase` (80/20).
-   - **DI**: `PagoServicio` recibe `PasarlaSimulada`.
-4. **Bloques**: funciones `bloqueX_*` que renderizan y mutan el estado.
-5. **Shell**: `navigateTo`, `switchRole`, `resetDemoData`, `advanceHours`, `saveState`, `renderAllBlocks`.
-
----
-
-## 4. Adaptación con los diagramas
-
-### Diagrama de clases → código
-- `Usuario`, `Publicacion`, `Oferta`, `Contratacion`, `Pago`, `Notificacion`, `Reporte`, `Bloqueo`, `AccionAdmin` → objetos/entidades dentro de `DEUNA_STATE`.
-- Estados (`EstadoCuenta`, `EstadoPublicacion`, `EstadoOferta`, `EstadoPago`) → clases con constantes.
-
-### Diagrama de patrones → código
-- **Observer**: notificaciones y auditoría administrativa pasan por `GestorEventos`.
-- **Decorator**: comisión 20% calculada con `ComisionPlataforma` sobre `CobroBase`.
-- **DI**: pasarela de pago inyectada en `PagoServicio`.
-
-### Userflows → código
-- Los flujos del PDF se traducen en las funciones por bloque (cuenta → DNI → publicar → oferta → pagar → chat → confirmar → cierre; admin: DNI → publicaciones → reportes → reclamos → historial).
+### Bloque E — Seguridad, notificaciones y administración (`bloqueE_*`)
+- Bandeja de avisos con filtros (`Todas`, `Ofertas`, `Mensajes`, `Servicio/Pagos`), `id` único en cada `Notificacion` y marcado individual/masivo como leída.
+- Modal global de **Reportar o bloquear** (`#bloqueE_modal-root`) accesible desde *Explorar* y *Avisos*, excluyendo al administrador y a la cuenta propia. Al alcanzar **3 reportes de usuarios distintos** (`RF-40`), notifica al administrador.
+- Panel de **Administrador único** con 5 pestañas:
+  1. `DNI`: aprobar o rechazar cuentas con DNI enviado.
+  2. `Publicaciones`: aprobar o rechazar publicaciones `en_revision` (incluye etiqueta `Adultos (+18)`).
+  3. `Reportes 3+`: desestimar, suspender o eliminar cuentas que alcanzaron 3 reportes distintos.
+  4. `Reclamos`: revisar motivo y mensajes de chat del reclamo; resolver `100% + comisión`, `Parcial` (validando `0 < monto <= total` y repartiendo el resto 80/20) o `Rechazar`.
+  5. `Historial`: registro de auditoría de decisiones administrativas.
 
 ---
 
-## 5. Bugs y mejoras ya aplicadas (para el equipo mantener)
+## 3. Capa de dominio y patrones (fiel a `diagrama-1-dominio.mmd` y `diagrama-2-patrones.mmd`)
 
-- Estados (`eliminada`) faltantes agregados en lookups.
-- Reembolso parcial: +1 al contador y comisión devuelta.
-- Registro de cuenta nueva: id único.
-- Notificaciones de reclamo → admin; notificaciones de chat.
-- Demo: +24 h (vencer pagos), pago fallido/reintento, ubicación GPS/manual.
-- Refactor de patrones (Observer/Decorator/DI) integrado.
-
----
-
-## 6. Cómo trabajar en este código (equipo)
-
-- Un solo archivo: `Prototype/index.html`.
-- Prefijos por integrante: `bloqueA_`, `bloqueB_/bloqueC_`, `bloqueD_`, `bloqueE_`.
-- Estado compartido: `DEUNA_STATE` + `saveState()` + `renderAllBlocks()`.
-- Al tocar lógica, mantener los patrones (Observer/Decorator/DI) y los estados del diagrama.
+1. **Enumeraciones de dominio:** `EstadoCuenta`, `TipoPublicacion`, `EstadoPublicacion`, `EstadoOferta`, `EstadoPago` (incluye `CANCELADA`).
+2. **Patrón Observer (`RF-37`, `RNF-14`):**
+   - `GestorEventos` (*Subject*) gestiona suscripciones y emite `"NOTIFICACION"` y `"ACCESO_ADMIN"`.
+   - `NotificadorEnApp` (*Observer*) actualiza la UI/badge del shell (`updateShellUI()`).
+   - `RegistroAuditoria` (*Observer*) registra eventos en su `bitacora` sin re-emitir eventos.
+3. **Patrón Decorator (`RF-25`, `RF-42`):**
+   - `Cobro` → `CobroBase` → `ComisionPlataforma` (`20%` plataforma / `80%` oferente) y `LimiteDeMonto` (tope máximo de operación aplicado en ofertas).
+4. **Patrón Dependency Injection (`RF-26`):**
+   - `PasarelaPago` (abstracción) → `PasarelaSimulada` (implementación sandbox) inyectada en `PagoServicio` (`retener` invoca `cobrar`, `liberar` y `reembolsar`).
 
 ---
 
-## 7. Pendientes conocidos (no bloqueantes)
+## 4. Datos de ejemplo precargados (`DEFAULT_STATE`)
 
-- Fotos en publicaciones (RF-07), GPS real (RF-33), plazos de reglas, swipe gestures, +48 h, admin +72 h.
+La semilla está pensada para probar **todas las funcionalidades y roles** desde el primer inicio (y volver a ella con *Demo → Reiniciar datos de ejemplo*):
+
+- **Usuarios (8 en total, 4 seleccionables en el header):**
+  - `Lucía Morales` (`solicitante`, verificada, 6 completados), `Tomás Vega` (`oferente`, verificada, 14 completados), `Admin DeUna` (`administrador`), `Camila Ruiz` (`cuenta_nueva`, sin verificar).
+  - Usuarios adicionales para colas y terceros: `Marcos Díaz` (verificado, 9 completados), `Sofía Gómez` y `Valentín Herrera` (con DNI enviado en cola Admin), y `Diego Pereyra` (con 3 reportes abiertos en Admin).
+- **Publicaciones (12):** servicios ofrecidos y solicitados, presenciales (`1.5 km` a `18.5 km`) y remotos, de todas las categorías incluyendo `Adultos (+18)`, en estados `publicada`, `en_revision`, `pausada`, `rechazada` y `cerrada`.
+- **Ofertas (5):** en estados `pendiente` (incluye `of1` de Lucía por `$12.000` para el guion base), `aceptada`, `rechazada` y `vencida`.
+- **Contrataciones (3):** una `retenido` con chat activo (`#DU-00001-MZA`), una `retenido` con reclamo abierto (`#DU-00002-MZA`) y una `liberado` completada (`#DU-00003-MZA`).
+- **Admin:** 2 DNI pendientes, 2 publicaciones en revisión (una normal y una `+18`), 1 cuenta con `3+` reportes lista (`Diego Pereyra`) + `Tomás Vega` con `2` reportes para disparar el 3.º en vivo, 1 reclamo abierto con mensajes de chat (`rec1`), 6 notificaciones y 3 registros en historial.
+
+---
+
+## 5. Alcance futuro declarado
+
+- Pasarela de pagos real con Mercado Pago (`RF-26` — `PasarelaMercadoPago`).
+- Geolocalización GPS real del dispositivo (`RF-33`).
+- Backend Node/Express + PostgreSQL y frontend React/Flux para etapa posterior (documentados en `diagrama-2-patrones.mmd`).

@@ -24,6 +24,7 @@ Abrir `http://localhost:4173` en el navegador. También puede abrirse `index.htm
 - Guía de trabajo y ensamblado por integrante: [Prototype/GUIA-TRABAJO.md](Prototype/GUIA-TRABAJO.md)
 - Índice de pantallas exportadas de Stitch: [Prototype/screens/README.md](Prototype/screens/README.md)
 - Registro de prompts: [PROMPTS.md](PROMPTS.md)
+- Organización del equipo y bitácora: [Documents/Organizacion_del_equipo_DeUnaAPP.md](Documents/Organizacion_del_equipo_DeUnaAPP.md)
 
 ## Reparto según Plan v3.1
 

@@ -3,7 +3,7 @@
 **Proyecto:** DeUnaAPP (EGI – Diseño de Software, ITU Mendoza)  
 **Project Leader:** Mateo Luján (`mateolujan13@gmail.com`)  
 **Fecha de defensa (EGI):** Miércoles 2/12/2026 desde las 14:15  
-**Última actualización:** 30/11/2026
+**Última actualización:** 02/12/2026
 
 ---
 
@@ -39,7 +39,9 @@ Este documento consolida la organización del equipo durante la ejecución del p
 | :--- | :--- | :--- | :--- |
 | **28/11** | Primer prototipo V1, alineación del DR v1.1 al Plan v3.1, eliminación de SRS obsoleto, organización de pantallas Stitch en `Prototype/screens/`, creación de base modular (`Prototype/index.html` + `GUIA-TRABAJO.md`) | William Miranda, Mateo Luján | `743a306`, `ec3304d`, `71bad34`, `606a94d`, `223a2ff`, `38fbe77` |
 | **29/11** | Entrega de los 5 bloques funcionales (`bloqueA` a `bloqueE`), diagramas de clases y patrones (`.mmd`), diagramas de user flow (`.png`/`.pdf`), primera integración de bloques A–E y documento de devolución al Simulador | Arianly Vargas, Lisandro Sergio, Mateo Luján, William Miranda, Gimena Alarcón | `2dbfb9a`, `0b983dc`, `69c39b4`, `7674bca`, `6abdc12`, `ef67d35`, `e3793cf`, `9da76d`, `ae167b0`, `32d107d`, `f73cedf` |
-| **30/11** | `index.html` único y 100% autocontenido (sin internet), capa de patrones (Observer, Decorator, DI), corrección de hallazgos H1–H12 (Observer sin bucle, modal de reporte global, regla de 3 reportes, reembolso parcial, +24h, swipe RF-14, accesibilidad), ampliación de semilla de datos (`v3`) y actualización de `EXPLICACION-DEL-CODIGO.md` | Mateo Luján | `feff359`, `5d4ac0f`, `63f4894`, `2670c85`, `48e2db7`, `4e9b7ca`, `7d3f46d`, `262e3ab` |
+| **30/11** | `index.html` único y 100% autocontenido (sin internet), capa de patrones (Observer, Decorator, DI), corrección de hallazgos H1–H12 (Observer sin bucle, modal de reporte global, regla de 3 reportes, reembolso parcial, +24h, swipe RF-14, accesibilidad), ampliación de semilla de datos (`v3`) y actualización de `EXPLICACION-DEL-CODIGO.md` | Mateo Luján | `feff359`, `5d4ac0f`, `63f4894`, `2670c85`, `48e2db7`, `4e9b7ca`, `7d3f46d`, `262e3ab`, `bd47d2d` |
+| **01/12** | Envío al equipo cliente, recepción de devolución escrita (4 ajustes puntuales + 3 mejoras futuras) y armado de la Matriz de validación (25 ítems RF/RNF) | Mateo Luján, Gimena Alarcón | Validación externa + matriz |
+| **02/12** | Actualización del Documento de organización e implementación de los 4 ajustes del cliente (plazo 72 h en reclamos, liberación +48 h según fin de servicio, aviso de imágenes simuladas en chat y vista previa SVG demostrativa de DNI en Admin) | Mateo Luján | Implementado antes de la defensa |
 
 ---
 
@@ -112,7 +114,7 @@ Este documento consolida la organización del equipo durante la ejecución del p
 
 | Ronda | Fecha | Versión mostrada | Devoluciones principales | Cambios pedidos | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | 30/11/2026 | `Prototype/index.html` (con correcciones H1–H12 y semilla `v3`, commit `262e3ab`) | *En proceso de envío; esperando feedback del cliente* | *Pendiente de respuesta* | **En curso** |
+| **1** | 01/12/2026 | `Prototype/index.html` (con correcciones H1–H12 y semilla `v3`, commit `262e3ab`) | Conformidad general con el avance; priorizan claridad de simulaciones y deciden dejar fotografías en publicaciones (`RF-07`), medios de pago guardados (`RF-06`) y módulo financiero del admin como **mejoras futuras** | 1. **Reclamos (`RF-41`, Bloque E):** indicar plazo máximo de resolución de `72 h`.<br>2. **Liberación 48 h (`RF-28`, Bloque D):** revisar que considere cuándo terminó cada servicio o aclarar que es simulación general.<br>3. **Imágenes en chat (`RF-23`, Bloque D):** aclarar que el envío de imágenes es simulado.<br>4. **Verificación DNI (`RF-38`, Bloque E):** mostrar imágenes de ejemplo antes de aprobar/rechazar o aclarar que es vista demostrativa. | **Implementado (02/12)** |
 
 ---
 
@@ -143,4 +145,5 @@ Este documento consolida la organización del equipo durante la ejecución del p
   - [x] Diagrama de clases y patrones (`Documents/diagramas_clases/`)
   - [x] Documento de organización del equipo (`Documents/Organizacion_del_equipo_DeUnaAPP.md`)
   - [x] Documento de requerimientos consolidado v1.1 (`Documents/`)
-  - [ ] Confirmar devolución escrita del cliente y cierre de matriz de validación (`T1–T10`) tras ensayo general
+  - [x] Confirmar devolución escrita del cliente (`01/12/2026`) y matriz de validación (`25` ítems RF/RNF)
+  - [x] Aplicar los 4 ajustes puntuales del cliente en `Prototype/index.html`, verificar sin internet y dejar versión lista para defensa (`14:15`)
